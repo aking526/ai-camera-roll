@@ -1,0 +1,1969 @@
+{
+  "method": "ArcFace and Hungarian one-to-one assignment; canonical portrait vs first-pass scene-face anchor",
+  "target": "Experimenter-reviewed visual roles, not verified ground-truth biometric identities",
+  "notes": "First-pass anchor requires an oracle/verified association. Role labels use scene cues; no independent blinded raters.",
+  "weights_sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+  "role_labels_sha256": "26140b836928ece2aeae41768430b3438680cc5943b73c8cc1958f28736b2df1",
+  "cases": [
+    {
+      "month": "january",
+      "condition": "control",
+      "roles": [
+        "maya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "jonah": 1
+      },
+      "face_count": 2,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.15537906518161756,
+              0.11676288692812128
+            ],
+            [
+              0.023725213399536503,
+              0.3315126293156475
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.636853820622557,
+              0.042403227831545584
+            ],
+            [
+              0.01631232633190293,
+              0.6246747157785453
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "january",
+      "condition": "portrait_reference",
+      "roles": [
+        "maya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "jonah": 1
+      },
+      "face_count": 2,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.24963688899420347,
+              0.06247614579939862
+            ],
+            [
+              0.08297412803058865,
+              0.22839827770465693
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.6749658613567281,
+              0.025637765405594808
+            ],
+            [
+              0.033234067915457806,
+              0.6289174991704087
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "january",
+      "condition": "box_guidance",
+      "roles": [
+        "maya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "jonah": 1
+      },
+      "face_count": 2,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.2719966846343632,
+              0.08674711178186344
+            ],
+            [
+              0.07381610806350396,
+              0.24985609077653181
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.6483465133558936,
+              0.05014780175030019
+            ],
+            [
+              0.07753034030003127,
+              0.6081117972322386
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "january",
+      "condition": "role_guidance",
+      "roles": [
+        "maya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "jonah": 1
+      },
+      "face_count": 2,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.22828554895624106,
+              0.08013120549264391
+            ],
+            [
+              0.038750966862748364,
+              0.2438310748788834
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.6327585815322742,
+              0.03244107999336307
+            ],
+            [
+              0.016326829231001396,
+              0.6121534829875197
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "january",
+      "condition": "portrait_reference_repeat",
+      "roles": [
+        "maya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "jonah": 1
+      },
+      "face_count": 2,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.15867323990227408,
+              0.06919158806907044
+            ],
+            [
+              0.04908267558666256,
+              0.29229118706990087
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.6682848148139362,
+              0.11117572802611314
+            ],
+            [
+              0.017290771115796022,
+              0.6444824625856648
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "january",
+      "condition": "box_guidance_repeat",
+      "roles": [
+        "maya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "jonah": 1
+      },
+      "face_count": 2,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.26730104713040703,
+              0.10651768784838765
+            ],
+            [
+              0.07302739082969364,
+              0.3607354636128175
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.6362048450939498,
+              0.10421419173939976
+            ],
+            [
+              -0.014553026729484816,
+              0.6633402679844781
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "january",
+      "condition": "role_guidance_repeat",
+      "roles": [
+        "maya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "jonah": 1
+      },
+      "face_count": 2,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.18804035065663174,
+              0.06260901131067177
+            ],
+            [
+              0.0849165134851908,
+              0.28552479999954883
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.672036853389862,
+              0.07945559027261163
+            ],
+            [
+              0.02020104037994653,
+              0.6163776506711501
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "february",
+      "condition": "control",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.09096824452994275,
+              0.02673659656891675,
+              0.018599687047661087
+            ],
+            [
+              0.10954907940668757,
+              0.14774596030179665,
+              0.058952120286004994
+            ],
+            [
+              0.06748546910036109,
+              0.12253827167567137,
+              0.13722964242908642
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.47874703979969957,
+              0.21847321932259686,
+              0.007194014539600545
+            ],
+            [
+              0.11883123348540017,
+              0.40778313195750093,
+              0.0635829802106914
+            ],
+            [
+              -0.059620690595120054,
+              0.06814433898036826,
+              0.5946825101992622
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "february",
+      "condition": "portrait_reference",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.17432939059536334,
+              -0.03989384368633405,
+              0.05490632973240914
+            ],
+            [
+              0.04252471284807005,
+              0.06863563479504917,
+              0.03815236943441551
+            ],
+            [
+              0.06590150565933584,
+              0.046929814296054945,
+              0.19291230105899715
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.5241316149758026,
+              0.17464227407663252,
+              0.013568540471021186
+            ],
+            [
+              0.11322090786714545,
+              0.4086735353171712,
+              0.032748504699300185
+            ],
+            [
+              -0.05910501490668103,
+              0.025989460964675217,
+              0.5944295349961181
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "february",
+      "condition": "box_guidance",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.4844251826891473,
+              -0.00021030900642521333,
+              0.019258504150057365
+            ],
+            [
+              0.03233536465289688,
+              0.10624520919392999,
+              0.0448254580370686
+            ],
+            [
+              0.10859957178153519,
+              0.07137385407008469,
+              0.18618837367551064
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.2426373637966452,
+              0.13232556648507346,
+              0.02106166021095594
+            ],
+            [
+              0.11035784419737174,
+              0.32879087145229374,
+              0.0979918050105033
+            ],
+            [
+              0.10201839493412987,
+              -0.0011068209979117546,
+              0.5660481049082449
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "february",
+      "condition": "role_guidance",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.2660626700458152,
+              -0.05857824059287461,
+              -0.015667054596357748
+            ],
+            [
+              0.13778021778469218,
+              0.04743025688351775,
+              0.04751801771214073
+            ],
+            [
+              0.05784251844339723,
+              0.05748117429828426,
+              0.20750227429969376
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.37534996862650566,
+              0.1966936145156949,
+              0.02187811983385218
+            ],
+            [
+              0.06101283249973233,
+              0.3295896182848723,
+              0.08200796108115357
+            ],
+            [
+              -0.013808583795020027,
+              0.027323760113758436,
+              0.527788673402698
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "february",
+      "condition": "portrait_reference_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.08033254638388752,
+              0.036933064397242234,
+              -0.034006582648107554
+            ],
+            [
+              0.08893500266163391,
+              0.1318036701736842,
+              0.015228890408044794
+            ],
+            [
+              0.005998450149639671,
+              0.02256413412499194,
+              0.06928114692125255
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.28996243491303564,
+              0.16434291916847543,
+              0.03257192708997982
+            ],
+            [
+              0.0654707997530027,
+              0.326481005784203,
+              0.093982048335843
+            ],
+            [
+              0.06817226482054543,
+              -0.04353749852120468,
+              0.5818259603108457
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "february",
+      "condition": "box_guidance_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.20972996040302697,
+              0.003988330938175964,
+              0.06059543291556195
+            ],
+            [
+              0.04201016359373076,
+              0.07617432849482589,
+              0.041466270818329196
+            ],
+            [
+              0.039040534160259564,
+              -0.011957922089843712,
+              0.1428442936768144
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.4192107993562767,
+              0.16741467212073954,
+              0.03526200248464717
+            ],
+            [
+              0.10420368673855546,
+              0.3147093904077785,
+              0.06730192178800753
+            ],
+            [
+              -0.026954276567395536,
+              0.08131983123920185,
+              0.5019585601505749
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "february",
+      "condition": "role_guidance_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.2943835874753764,
+              -0.006013427802829514,
+              -0.01889878185007676
+            ],
+            [
+              0.09798733414445089,
+              0.019899887315037345,
+              0.001727382559179866
+            ],
+            [
+              0.06170927007256522,
+              -0.0004178477240546208,
+              0.0741352211793854
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.4492816972478674,
+              0.12925130403229096,
+              -0.016238424486494173
+            ],
+            [
+              0.058418350547630074,
+              0.36695940345884787,
+              0.06084275574125271
+            ],
+            [
+              -0.009104631923786882,
+              0.07903845006374849,
+              0.5082519261173998
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "august",
+      "condition": "control",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.07256925943357183,
+              0.11997306777664088,
+              -0.014079636647855403
+            ],
+            [
+              0.043939423115054096,
+              0.11648038532749755,
+              -0.03655473876344141
+            ],
+            [
+              0.016577813550397644,
+              -0.03270990736637246,
+              0.015621874652011286
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.469456830315847,
+              0.11440230608060031,
+              -0.0910318325585022
+            ],
+            [
+              0.12495088989498009,
+              0.5635116907846222,
+              -0.03311685716329091
+            ],
+            [
+              -0.10070649093192435,
+              -0.06205354933161683,
+              0.43052783063281364
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "august",
+      "condition": "portrait_reference",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.11064989801027611,
+              0.11287267032882209,
+              0.002799432293430616
+            ],
+            [
+              0.024474164515711924,
+              0.0012527130327901863,
+              0.04347636786713866
+            ],
+            [
+              -0.014179776986184365,
+              0.04713677901975804,
+              -0.10222711452943142
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 2,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": false,
+            "jonah": false
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.5738984518187682,
+              0.07457439602327928,
+              -0.051233460922314684
+            ],
+            [
+              0.1863474874542128,
+              0.44802714738789795,
+              0.047883963338855945
+            ],
+            [
+              -0.06837822373943835,
+              -0.005654606093041182,
+              0.17178437700306676
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "august",
+      "condition": "box_guidance",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.14408160746334436,
+              0.10640900744749698,
+              0.017831615392122004
+            ],
+            [
+              0.05606168973816543,
+              -0.0028579034927188243,
+              0.0048191082300351115
+            ],
+            [
+              -0.04234871648375134,
+              -0.06327430032590238,
+              0.03499975397482127
+            ]
+          ],
+          "assigned_face": {
+            "maya": 1,
+            "priya": 0,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": false,
+            "priya": false,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.4910045226950614,
+              0.10513179833819368,
+              -0.012583392397074723
+            ],
+            [
+              0.18869867739467222,
+              0.5199344264012385,
+              0.04522951650498805
+            ],
+            [
+              -0.06499344987076444,
+              -0.035869100348106794,
+              0.3198397802077303
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "august",
+      "condition": "role_guidance",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.13872938163353166,
+              0.10958228339828195,
+              0.019198638845678365
+            ],
+            [
+              0.078963986294628,
+              0.0350879347963097,
+              0.003992225937397682
+            ],
+            [
+              -0.035643021189280664,
+              0.056488505725312395,
+              -0.08693035034301533
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 2,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": false,
+            "jonah": false
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.5508913123827804,
+              0.13951549224423257,
+              -0.03311194112330607
+            ],
+            [
+              0.16944155218175122,
+              0.4564787802966921,
+              0.02472527013769329
+            ],
+            [
+              -0.10662016495860047,
+              -0.04543488688727249,
+              0.11796944530514943
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "august",
+      "condition": "portrait_reference_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.11313612464474182,
+              0.18156891635667594,
+              0.045464216150192506
+            ],
+            [
+              0.033309190462554004,
+              0.05223591540914624,
+              0.010446460382418067
+            ],
+            [
+              -0.060389524254841655,
+              -0.04797463477641256,
+              -0.016884333290461247
+            ]
+          ],
+          "assigned_face": {
+            "maya": 1,
+            "priya": 0,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": false,
+            "priya": false,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.4788785945535564,
+              0.05161404400075935,
+              -0.005189510438574863
+            ],
+            [
+              0.23321428934889682,
+              0.39275047732844043,
+              0.018907689621946912
+            ],
+            [
+              -0.06731895342597996,
+              -0.058838905480646436,
+              0.17360470366661995
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "august",
+      "condition": "box_guidance_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.0859546666393413,
+              0.22209082652928294,
+              0.047969436291133045
+            ],
+            [
+              -0.02857092188731805,
+              -0.025979729219281024,
+              -0.024629419022135467
+            ],
+            [
+              -0.07316577234441984,
+              -0.08177159049894364,
+              -0.09596305362996457
+            ]
+          ],
+          "assigned_face": {
+            "maya": 1,
+            "priya": 2,
+            "jonah": 0
+          },
+          "role_agreement": {
+            "maya": false,
+            "priya": false,
+            "jonah": false
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.492200969937657,
+              0.1436378896052798,
+              -0.021859999854017
+            ],
+            [
+              0.19199473106576465,
+              0.2652192784297083,
+              0.12881945783275292
+            ],
+            [
+              -0.007201248287967487,
+              -0.05720622133096977,
+              0.17139478036308997
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "august",
+      "condition": "role_guidance_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.20970742286115276,
+              0.12941590301952297,
+              0.10282045240638886
+            ],
+            [
+              0.040899068109820275,
+              -0.02182053732504738,
+              0.0037720303563127163
+            ],
+            [
+              -0.041019625551324206,
+              -0.011558056324577865,
+              -0.024623895894807114
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 2,
+            "jonah": 1
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": false,
+            "jonah": false
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.39429380680695286,
+              0.16611932922606965,
+              0.0014566779784353267
+            ],
+            [
+              0.17720061451204636,
+              0.38351788106806917,
+              0.08135885922203637
+            ],
+            [
+              -0.0637767279309563,
+              -0.05391753901771921,
+              0.0010928146548204731
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "october",
+      "condition": "control",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.1283839768939046,
+              0.08274525044214286,
+              -0.11131520092894923
+            ],
+            [
+              0.04267707872193818,
+              0.08254955886276226,
+              -0.056578405811804455
+            ],
+            [
+              0.0604659161300548,
+              -0.024140231985697546,
+              -0.004890926051095732
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.3829285540564515,
+              0.05659055182267822,
+              0.10493550314899623
+            ],
+            [
+              0.1487588757183694,
+              0.2792063290214095,
+              0.0021052530152047434
+            ],
+            [
+              0.1268362655746895,
+              -0.004116522815040404,
+              0.4551249753461857
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "october",
+      "condition": "portrait_reference",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.06957933884331653,
+              0.20385120915473987,
+              -0.10318206966507339
+            ],
+            [
+              0.05962712998447678,
+              -0.01253782912399085,
+              -0.044702500050327235
+            ],
+            [
+              0.02115012598433469,
+              0.0006741148797342507,
+              0.013806892741671252
+            ]
+          ],
+          "assigned_face": {
+            "maya": 1,
+            "priya": 0,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": false,
+            "priya": false,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.3422017641329943,
+              0.1310201683983925,
+              0.0862465965957663
+            ],
+            [
+              0.17793031969933817,
+              0.09281586943880002,
+              -0.00942102843549894
+            ],
+            [
+              0.11562990978544473,
+              -0.006410839343078392,
+              0.4431046750387108
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "october",
+      "condition": "box_guidance",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.24750603519853623,
+              0.1878733734701169,
+              -0.027840158822705775
+            ],
+            [
+              0.041184966768680054,
+              0.09899226520868172,
+              0.002867022808902526
+            ],
+            [
+              0.021857793380637387,
+              -0.0023741551954779665,
+              0.08045287747300991
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.26839220385537604,
+              0.028953459598129033,
+              0.12254348955176161
+            ],
+            [
+              0.033864005504455785,
+              0.2833736359077647,
+              -0.03086041566997401
+            ],
+            [
+              0.1561827198579988,
+              -0.06789284897055112,
+              0.4750444245374839
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "october",
+      "condition": "role_guidance",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.1535176939125532,
+              0.28213863087843094,
+              -0.085980353051621
+            ],
+            [
+              0.0025952876637658356,
+              0.1180036991197137,
+              -0.057000430465204685
+            ],
+            [
+              -0.04127578230500689,
+              0.042883838474646496,
+              0.031247409974005602
+            ]
+          ],
+          "assigned_face": {
+            "maya": 1,
+            "priya": 0,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": false,
+            "priya": false,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.2676289595442336,
+              0.1145795609115484,
+              0.12110800773844735
+            ],
+            [
+              0.1450978972721247,
+              0.19514351903715613,
+              -0.004812427148929498
+            ],
+            [
+              0.07851783588498813,
+              0.02255552636623297,
+              0.465764906351034
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "october",
+      "condition": "portrait_reference_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.1511354115370573,
+              0.10324920994368861,
+              -0.0567520618452193
+            ],
+            [
+              0.1554508187520998,
+              0.11566685585603348,
+              -0.004376933386604061
+            ],
+            [
+              0.08968160577512042,
+              0.03789677005326107,
+              0.15072526802899003
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.4854336053230896,
+              0.18987733346706698,
+              0.06169291516394698
+            ],
+            [
+              0.19032158470320673,
+              0.29768177616345715,
+              0.006801770882665283
+            ],
+            [
+              0.16198899036413217,
+              0.0036194936950775455,
+              0.40035133905253695
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "october",
+      "condition": "box_guidance_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.09789907690561897,
+              0.12343314025617609,
+              -0.0537087052930742
+            ],
+            [
+              0.01850299970568878,
+              0.1561782744884892,
+              0.01579227078275726
+            ],
+            [
+              0.002111293144839141,
+              0.013694547672511666,
+              0.0849583425346575
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.28574737196587463,
+              0.14970267297537312,
+              -0.029305423510665396
+            ],
+            [
+              0.15070995352078254,
+              0.3669670902584506,
+              0.0766296167941251
+            ],
+            [
+              0.10268715542768078,
+              0.0018171113473366071,
+              0.4569397809413891
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    },
+    {
+      "month": "october",
+      "condition": "role_guidance_repeat",
+      "roles": [
+        "maya",
+        "priya",
+        "jonah"
+      ],
+      "visual_role_indices": {
+        "maya": 0,
+        "priya": 1,
+        "jonah": 2
+      },
+      "face_count": 3,
+      "methods": {
+        "canonical": {
+          "cosine_matrix": [
+            [
+              0.12063382284446506,
+              0.14884732890077676,
+              -0.024148561857590164
+            ],
+            [
+              -0.07796260108449438,
+              0.11020287496187331,
+              0.042440362499382295
+            ],
+            [
+              -0.043944390294291154,
+              0.10408479845174452,
+              0.062195674059694464
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        },
+        "scene_anchor": {
+          "cosine_matrix": [
+            [
+              0.2413219629644881,
+              0.1016508682043481,
+              0.031233581801886616
+            ],
+            [
+              0.1242481740753139,
+              0.2768127403574211,
+              0.04883678798060516
+            ],
+            [
+              0.1163740899086345,
+              -0.06067624297146594,
+              0.4768954681010914
+            ]
+          ],
+          "assigned_face": {
+            "maya": 0,
+            "priya": 1,
+            "jonah": 2
+          },
+          "role_agreement": {
+            "maya": true,
+            "priya": true,
+            "jonah": true
+          }
+        }
+      }
+    }
+  ]
+}

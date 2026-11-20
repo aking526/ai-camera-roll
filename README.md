@@ -43,6 +43,12 @@ in three scenes, but October edits the wrong person and object resemblance has
 no average gain. It remains experimental. New iterations should use new folders;
 `output/` and `evaluation/results/` retain the earlier results unchanged.
 
+Two follow-up generation experiments test boxed-face and text-only role guidance,
+and an evaluation experiment tests matching faces to the same scene's first pass.
+The [paired results and report-ready figures](experiments/guidance_comparisons_2026-11-19/README.md)
+show mixed results, including a copied box artifact. All three remain exploratory;
+the face scores and visually annotated roles do not establish identity accuracy.
+
 ## Web visualizer
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/). From the project root,

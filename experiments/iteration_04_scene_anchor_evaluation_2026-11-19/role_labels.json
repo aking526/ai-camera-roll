@@ -1,0 +1,159 @@
+{
+  "annotation_type": "Assistant visual role labels based on position, clothing and action, not biometric identity verification.",
+  "annotator": "Codex visual inspection, unblinded; not an independent human study",
+  "procedure": "Reviewed numbered overlays; left person is Maya, middle person is Priya when present, right person is Jonah. Labels assigned before inspecting comparison scores. Scenes preserve positions. October\u2019s center person may acquire Maya-like features; the label remains scene role, not an identity verdict. Repeated-seed images were visually reviewed and role labels added before scoring those outputs.",
+  "labels": {
+    "january_first": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "january_control": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "january_portrait_reference": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "january_box_guidance": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "january_role_guidance": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "february_first": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "february_control": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "february_portrait_reference": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "february_box_guidance": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "february_role_guidance": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_first": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_control": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_portrait_reference": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_box_guidance": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_role_guidance": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_first": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_control": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_portrait_reference": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_box_guidance": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_role_guidance": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "january_portrait_reference_repeat": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "january_box_guidance_repeat": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "january_role_guidance_repeat": {
+      "maya": 0,
+      "jonah": 1
+    },
+    "february_portrait_reference_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "february_box_guidance_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "february_role_guidance_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_portrait_reference_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_box_guidance_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "august_role_guidance_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_portrait_reference_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_box_guidance_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    },
+    "october_role_guidance_repeat": {
+      "maya": 0,
+      "priya": 1,
+      "jonah": 2
+    }
+  }
+}

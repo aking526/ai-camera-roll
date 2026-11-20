@@ -1,0 +1,347 @@
+% Compile from the repository root: latexmk -pdf midterm_report.tex
+% The email and member-responsibility fields require the team's input.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{24382D}
+\definecolor{accent}{HTML}{AF573D}
+\definecolor{muted}{HTML}{59645D}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+  pdftitle={AI Camera Roll - Midterm Project Report},
+  pdfauthor={Ethan Wei, Alistair King, Tanay Tandon}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small CIS 5810 \quad Group 30}
+\rhead{\small AI Camera Roll}
+\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist[itemize]{leftmargin=*,nosep,topsep=3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\todo}[1]{\textcolor{accent}{\textbf{[TODO: #1]}}}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\color{ink} AI Camera Roll}\\[3pt]
+  {\large Midterm Project Report}\\[5pt]
+  CIS 5810 \quad $\vert$ \quad Group 30 \quad $\vert$ \quad November 19, 2026
+\end{center}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Member} & \textbf{Email address} \\
+\midrule
+Ethan Wei & \todo{email} \\
+Alistair King & \todo{email} \\
+Tanay Tandon & \todo{email} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Draft note.} Member emails and individual responsibilities remain to be
+confirmed. Proposed future milestones below are plans, not completed results.
+
+\section{Project Summary, Goals, and Audience}
+AI Camera Roll turns a short description of a fictional person into a life story
+and an album of plausible photographs. A language model builds a structured
+story and a catalog of recurring people, objects, and photo ideas; an image
+pipeline generates canonical references and uses them to create scene images.
+Our central challenge is keeping people and possessions recognizable across
+different moments while preserving the specific content of each scene.
+
+The intended audience is creative writers and other users exploring visual
+stories about fictional characters. Our goals are to (1) produce a coherent,
+inspectable camera roll, (2) improve continuity across successive scene edits,
+and (3) evaluate whether the generated people and objects remain consistent.
+The project also investigates when automated visual-consistency metrics provide
+useful evidence and when their scores or assignments can mislead.
+
+\section{Project Pipeline}
+Figure~\ref{fig:pipeline} summarizes the implemented generation and evaluation
+paths. The text stage uses two structured language-model calls: one for a life
+story and another for a camera roll containing shared entities and dated photo
+ideas. The image stage writes prompts for the characters, objects, and scenes,
+then generates canonical portraits and object images. Each photo is generated
+from the references for the entities visible in that scene.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.34cm,
+  box/.style={draw=ink,rounded corners=3pt,fill=ink!5,align=center,
+    minimum height=1.25cm,text width=2.45cm,font=\small},
+  arrow/.style={-{Latex[length=2mm]},thick,draw=muted}]
+  \node[box] (seed) {Fictional-person\\seed};
+  \node[box,right=of seed] (text) {Story and\\photo ideas};
+  \node[box,right=of text] (refs) {People and object\\references};
+  \node[box,right=of refs] (gen) {Scene generation\\and later edits};
+  \node[box,right=of gen] (eval) {Face and object\\evaluation};
+  \draw[arrow] (seed) -- (text);
+  \draw[arrow] (text) -- (refs);
+  \draw[arrow] (refs) -- (gen);
+  \draw[arrow] (gen) -- (eval);
+\end{tikzpicture}}
+\caption{The main pipeline. Saved prompts, input ordering, seeds, intermediate
+images, and scores make individual generation passes inspectable.}
+\label{fig:pipeline}
+\end{figure}
+
+The current image adapter uses FLUX.2 [klein] 4B through Cloudflare Workers
+AI~\cite{cloudflare}. The first scene pass accepts up to four reference images.
+When more are needed, a later pass supplies the current scene in one slot and up
+to three additional references in the remaining slots. Reference inputs are
+resized and padded to $448\times448$ pixels; scene outputs are $1024\times1024$.
+The saved pilot follows Maya, a fictional architecture student, across five
+scenes with three recurring people and five object references.
+
+\subsection{Evaluation methods}
+For faces, SCRFD locates faces and landmarks~\cite{scrfd}; aligned crops are
+encoded with ArcFace~\cite{arcface} and compared with canonical portraits using
+cosine similarity. A maximum-total one-to-one assignment pairs expected people
+with detected faces. For objects, Grounding DINO localizes candidates from generic
+noun queries~\cite{groundingdino}; DINOv2 features~\cite{dinov2} compare the
+highest detector-confidence crop with the canonical object. Both scores are
+uncalibrated similarities, not probabilities or identity accuracy. An assignment
+is not itself proof of who is in a detected face, and an object crop can contain
+background or the wrong candidate.
+
+\section{Baseline Results}
+The historical reference-conditioned pilot contains five photos and nine saved
+generation passes. Across the final photos, the detector found 12 faces for 13
+requested person appearances; this is detection coverage, not identity accuracy.
+Maya's assigned face similarity fell from the first to the second pass in each
+of the four edited scenes (Table~\ref{tab:baseline}). May has only one saved
+pass. These observations motivated a controlled test of whether later edits
+should receive the protagonist's portrait again. Pose, image quality, and
+assignment can also cause score changes, so the baseline does not by itself
+establish why the scores fell.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical pilot: Maya's assigned ArcFace cosine. Higher values mean
+closer model embeddings; they are not identity probabilities.}
+\label{tab:baseline}
+\begin{tabular}{lrr}
+\toprule
+Scene & First pass & Second pass \\
+\midrule
+January & 0.4456 & 0.1453 \\
+February & 0.3081 & 0.0618 \\
+August & 0.3418 & 0.2231 \\
+October & 0.1091 & 0.0575 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proposal also described text-only baseline images, but those images were not
+recovered in the available project materials. We therefore use the saved
+reference-conditioned pilot as historical context and do not report a numerical
+comparison with the earlier text-only baseline. The experiments below use a
+fresh matched control when testing the first pipeline change.
+
+\section{Development Iteration 1: Portrait Retention}
+\textbf{Change.} In the original multi-pass pipeline, later edits receive the
+current scene and newly introduced references, but not Maya's portrait. We
+added her portrait and an instruction to preserve her identity in each applicable
+second-pass request. The comparison uses a fresh control and treatment with the
+same first-pass image, story, references, prompt body, seeds, and scoring setup.
+The historical pilot is not treated as the matched control.
+
+\textbf{Result.} In January, February, and August, Maya kept the same candidate
+index. Their mean assigned face cosine was 0.2031 in the shared first pass,
+0.1063 in the control's second pass, and 0.1782 with portrait retention. The
+0.0719 recovery is a post-hoc three-scene summary, not a validated success rate.
+In October, the assignment switched to the center person, giving Maya an
+assigned score of 0.2039; the visually identified cook's score instead fell
+from 0.1284 to 0.0696. The assigned October value must not be presented as a
+fourth confirmed improvement.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{experiments/iteration_01_portrait_retention_2026-11-04/figures/01_01_comparison.png}
+\caption{January portrait-retention comparison from the saved iteration-01
+package. Both second-pass conditions use the same first-pass image.}
+\label{fig:portrait}
+\end{figure}
+
+Object resemblance showed no average gain on the 10 of 11 edited-scene object
+appearances with candidates in both conditions: mean cosine changed from 0.3064
+to 0.3045. Candidate coverage is not verified object presence, and the score
+does not check placement or ownership. These mixed results led us to keep
+portrait retention experimental and investigate how to target the intended
+person more precisely.
+
+\section{Development Iterations 2 and 3: Targeting the Person}
+\textbf{Iteration 2: box guidance.} We visually identified Maya's face in the
+shared first pass, drew an expanded red rectangle around the detector box, and
+appended an instruction linking the box to her portrait. We asked the image
+model to remove the box from the final photo. This is an image-and-prompt cue,
+not a segmentation mask or an enforced spatial constraint.
+
+\textbf{Iteration 3: role-text guidance.} To avoid copying a marker into the
+image, we instead appended a scene-specific description of Maya's position and
+appearance. This condition kept the image inputs unchanged. In both iterations,
+target identification or description was supplied manually and the added
+instruction also asked the model to preserve other people's faces.
+
+\textbf{Experimental design.} January, February, August, and October each use
+the saved first-pass image and the same reference assets for all conditions.
+For each scene, we compare portrait-only, box-guided, and role-text edits at two
+seeds. The first-seed portrait-only control is the saved iteration-1 result; the
+second seed was generated for all three conditions in the same batch. Thus each
+condition has eight paired edits, but only four distinct first-pass scenes. A
+shared seed does not guarantee that the image provider is deterministic.
+
+\begin{table}[htbp]
+\centering
+\caption{ArcFace cosine between Maya's canonical portrait and the visually
+identified Maya role. Labels were made by Codex from numbered images and are
+not independent, blinded identity labels.}
+\label{tab:guided}
+\begin{tabular}{llrrr}
+\toprule
+Scene & Seed & Portrait only & Box + portrait & Role text + portrait \\
+\midrule
+January  & 1 & 0.2496 & 0.2720 & 0.2283 \\
+January  & 2 & 0.1587 & 0.2673 & 0.1880 \\
+February & 1 & 0.1743 & 0.4844 & 0.2661 \\
+February & 2 & 0.0803 & 0.2097 & 0.2944 \\
+August   & 1 & 0.1106 & 0.1441 & 0.1387 \\
+August   & 2 & 0.1131 & 0.0860 & 0.2097 \\
+October  & 1 & 0.0696 & 0.2475 & 0.1535 \\
+October  & 2 & 0.1511 & 0.0979 & 0.1206 \\
+\midrule
+Mean & & 0.1384 & 0.2261 & 0.1999 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results and tradeoffs.} Both guided conditions scored above their paired
+portrait-only control in 6 of 8 edits (Table~\ref{tab:guided}). However, the
+February box-guided output in Figure~\ref{fig:box} visibly retained the red
+rectangle and changed the face to a more frontal pose, despite producing the
+highest portrait cosine. In the first October guided outputs, the other woman
+also appears to gain glasses. These are Codex observations, not independent
+human ratings. Across the eight edits per condition, mean similarity between
+Maya's shared first-pass face and her visually located final role was 0.5047 for
+portrait-only, 0.4355 for box guidance, and 0.4479 for role text. This measures
+resemblance to the starting scene face rather than to the canonical portrait;
+neither comparison alone proves identity preservation. Both changes remain
+experimental.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{experiments/guidance_comparisons_2026-11-19/figures/february_initial.jpg}
+\caption{February, first seed: shared input and three second-pass conditions.
+The box-guided output visibly retains the red annotation, illustrating why a
+higher face score is not sufficient evidence of a successful edit.}
+\label{fig:box}
+\end{figure}
+
+\section{Evaluation Iteration: Scene-Anchored Face Matching}
+The October misassignment suggests that evaluation needs to distinguish a
+person's scene role from similarity to a single canonical portrait. We compared
+the existing canonical-portrait matcher with an alternative that uses the
+visually identified first-pass faces as references. Detection, ArcFace, and the
+one-to-one assignment algorithm remain the same; only the reference embeddings
+change. The first-pass role mapping is manually supplied, while final role labels
+are used to assess the resulting assignments.
+
+Across 28 final images and 77 requested face appearances, the detector found 77
+faces. Canonical-portrait assignment agreed with the visual role labels for
+60/77 appearances; the scene-anchor assignment agreed for 77/77. On the 24
+portrait-conditioned images alone the counts were 49/66 and 66/66. These labels
+describe position and scene role, not independently verified biometric identity.
+The outputs derive from only four starting scenes, which largely preserve pose
+and layout; the first-pass anchor consequently has a substantial same-scene
+advantage. The result supports further investigation of edit tracking, not a
+claim of perfect identity classification on new scenes.
+
+An additional perturbation study found a worst observed cosine drop of 0.2997 for
+one same-identity portrait under the study's selected single-nuisance settings.
+That value is not a calibrated identity threshold: the study used three
+synthetic portraits and did not model all combined changes in a generated scene.
+Together, these evaluations show that face score, target assignment, visual
+quality, and object placement should be examined separately.
+
+\section{Timeline, Milestones, and Responsibilities}
+Table~\ref{tab:timeline} summarizes completed work and proposed next milestones.
+Completed dates reflect the repository history and saved experiment records;
+future timing and ownership remain to be agreed by the group.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Project milestones. Future items are proposed, not completed.}
+\label{tab:timeline}
+\begin{tabularx}{\textwidth}{@{}p{1.2in}Yp{0.85in}@{}}
+\toprule
+When & Milestone & Status \\
+\midrule
+Oct. 4--6 & Story and camera-roll generation, image references, scene passes,
+and technical viewer & Complete \\
+Nov. 4 & Face evaluation, demo, and portrait-retention experiment & Complete \\
+Nov. 9--10 & Evaluation viewer, face-metric perturbation study, and ArcFace/AdaFace comparison & Complete \\
+Nov. 19 & Box and role-text experiments, paired second-seed runs, and scene-anchor evaluation & Complete \\
+After midterm & Independent blind review of identity, scene-role, and object placement on a larger set & Proposed \\
+After midterm & Refine promising generation and evaluation approaches; prepare final report and demo & Proposed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Member responsibilities.} The repository does not establish individual
+contributions for each milestone. The group should replace the following before
+submission:
+\begin{itemize}
+\item Ethan Wei: \todo{responsibilities}
+\item Alistair King: \todo{responsibilities}
+\item Tanay Tandon: \todo{responsibilities}
+\end{itemize}
+
+\section{Limitations and Next Steps}
+The current experiments use one fictional story, four edited scenes, and two
+seeds per guided condition; the repeated edits are not independent first-pass
+scenes. There is no calibrated identity cutoff or completed independent human
+study. The visually assigned roles are unblinded Codex annotations, and object
+similarity does not verify correct scene placement. The strongest next step is a
+larger, independently rated set with diverse characters, poses, and scenes,
+alongside separate checks for target identity, collateral edits, object presence,
+and placement. We will retain the original images, prompts, hashes, scores, and
+failure cases for reproducibility rather than selecting only favorable examples.
+The saved comparison figures, source records, and numerical results are indexed
+in \path{experiments/README.md}.
+
+\Needspace{5\baselineskip}
+\textbf{Tools and attribution.} This project uses pretrained models and hosted
+image generation as cited below; it does not train the face-recognition models.
+Codex assisted with evaluation code, experiments, visual observations, and this
+draft. The locally recorded InsightFace and AdaFace pretrained weights are
+research-use artifacts; their exact provenance is documented in the repository.
+
+\begin{thebibliography}{9}\small
+\bibitem{cloudflare} Cloudflare Workers AI. \emph{FLUX.2 [klein] 4B model documentation}.
+\url{https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/}.
+\bibitem{scrfd} J. Guo et al. ``Sample and Computation Redistribution for Efficient Face Detection.''
+\url{https://arxiv.org/abs/2105.04714}.
+\bibitem{arcface} J. Deng et al. ``ArcFace: Additive Angular Margin Loss for Deep Face Recognition.'' CVPR, 2019.
+\href{https://openaccess.thecvf.com/content_CVPR_2019/html/Deng_ArcFace_Additive_Angular_Margin_Loss_for_Deep_Face_Recognition_CVPR_2019_paper.html}{CVPR Open Access}.
+\bibitem{groundingdino} S. Liu et al. ``Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection.''
+\url{https://arxiv.org/abs/2303.05499}.
+\bibitem{dinov2} M. Oquab et al. ``DINOv2: Learning Robust Visual Features without Supervision.''
+\url{https://arxiv.org/abs/2304.07193}.
+\end{thebibliography}
+\end{document}
