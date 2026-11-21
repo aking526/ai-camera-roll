@@ -1,0 +1,352 @@
+% Compile from the repository root: latexmk -pdf midterm_report_draft_2.tex
+% Individual contributions are for the team to complete.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{24382D}
+\definecolor{accent}{HTML}{AF573D}
+\definecolor{muted}{HTML}{59645D}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+  pdftitle={AI Camera Roll - Midterm Project Report},
+  pdfauthor={Ethan Wei, Alistair King, Tanay Tandon}}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small CIS 5810 \quad Group 30}
+\rhead{\small AI Camera Roll}
+\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist[itemize]{leftmargin=*,nosep,topsep=3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setcounter{secnumdepth}{0}
+\setlength{\textfloatsep}{11pt}
+\setlength{\intextsep}{10pt}
+\newcommand{\firststudy}{experiments/iteration_01_portrait_retention_2026-11-04/images}
+\newcommand{\anchorstudy}{experiments/iteration_04_scene_anchor_evaluation_2026-11-19}
+\newcommand{\panel}[4][]{%
+  \begin{minipage}[b]{#2}\centering
+    \includegraphics[width=\linewidth,#1]{#3}\par
+    {\small #4\par}
+  \end{minipage}}
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries\color{ink} AI Camera Roll}\\[3pt]
+  {\large Midterm Project Report}\\[5pt]
+  CIS 5810 \quad $\vert$ \quad Group 30 \quad $\vert$ \quad November 19, 2026
+\end{center}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Member} & \textbf{Email address} \\
+\midrule
+Ethan Wei & \href{mailto:ethanw31@engineering.upenn.edu}{ethanw31@engineering.upenn.edu} \\
+Alistair King & \href{mailto:aking1@engineering.upenn.edu}{aking1@engineering.upenn.edu} \\
+Tanay Tandon & \href{mailto:tanaytan@engineering.upenn.edu}{tanaytan@engineering.upenn.edu} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Goals and audience}
+Our proposal described a camera roll for writers and anyone who wants to picture a fictional
+character's everyday life. A user describes the character, and the system turns that
+description into a story and a series of photos. The people and possessions should still
+be recognizable from one photo to the next, even as the setting and activity change.
+We save the intermediate images so we can see when a face or an object changes.
+We also want to know how well our scores capture the changes we see in the photos.
+
+\section{Project pipeline}
+The first language-model call turns the user's description into a life story. The second
+turns the story into dated photo ideas and builds a shared catalog of people and objects.
+The image pipeline writes the prompts, generates a reference image for each person and
+object, and uses the relevant references to make each photo (Figure~\ref{fig:pipeline}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=ink,rounded corners=3pt,fill=ink!5,align=center,
+    minimum height=1.25cm,text width=2.45cm,font=\small},
+  arrow/.style={->,thick,draw=muted}]
+  \node[box] (seed) {Fictional-person\\seed};
+  \node[box] (text) at (3.15,0) {Story and\\photo ideas};
+  \node[box] (refs) at (6.30,0) {People and object\\references};
+  \node[box] (gen) at (9.45,0) {Scene generation\\and later edits};
+  \node[box] (eval) at (12.60,0) {Face and object\\evaluation};
+  \draw[arrow] (seed) -- (text);
+  \draw[arrow] (text) -- (refs);
+  \draw[arrow] (refs) -- (gen);
+  \draw[arrow] (gen) -- (eval);
+\end{tikzpicture}}
+\caption{For each pass we save the prompt, seed, reference images in the order supplied,
+generated image, and scores.}
+
+\label{fig:pipeline}
+\end{figure}
+
+We generate the photos with FLUX.2 [klein] 4B through Cloudflare Workers AI~\cite{cloudflare}.
+A call accepts up to four reference images. If a scene needs more, the first-pass photo
+takes one slot in the next call, leaving three slots for additional references. We resize
+and pad the reference inputs to $448\times448$ pixels and generate $1024\times1024$ photos.
+Our pilot follows Maya, a fictional architecture student, across five scenes with three
+recurring people and five object references.
+
+\clearpage
+\subsection{How we score the photos}
+SCRFD finds faces and locates facial landmarks~\cite{scrfd}. We use the landmarks to
+align each crop. ArcFace then represents each face as a set of numbers~\cite{arcface}.
+We compare those numbers with each character's reference portrait using cosine similarity.
+In a group photo, we choose the one-to-one pairing with the highest total score.
+A higher score means the model sees a closer resemblance. It can still match a name to
+the wrong person.
+
+For objects, we give Grounding DINO a noun and take the crop it detects with the highest
+confidence~\cite{groundingdino}. We use DINOv2 features and cosine similarity to compare that crop with the reference
+object~\cite{dinov2}. The crop can include the wrong object or part of the background.
+Neither the face score nor the object score gives a probability that the match is correct.
+
+\section{Baseline results}
+The proposal described a text-only baseline and a later pilot that used reference images.
+Only the pilot photos were available to score. It took nine generation passes to make the five pilot photos. The
+detector found 12 faces across the final photos, where we had requested 13 appearances.
+
+\begin{table}[htbp]
+\centering
+\caption{Maya's assigned ArcFace similarity to her portrait in the original pilot.
+May took one pass and has no second-pass score.}
+
+\label{tab:baseline}
+\begin{tabular}{lrr}
+\toprule
+Scene & First pass & Second pass \\
+\midrule
+January & 0.4456 & 0.1453 \\
+February & 0.3081 & 0.0618 \\
+August & 0.3418 & 0.2231 \\
+October & 0.1091 & 0.0575 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Maya's assigned portrait score fell after the second pass in all four edited scenes
+(Table~\ref{tab:baseline}). Pose, image quality, and which face the evaluator picked
+could all affect the score. We used this pattern to choose our first test.
+
+\section{Iteration 1. Giving the editor Maya's portrait again}
+The original second pass received the first-pass photo and the new references for that
+scene. We added Maya's portrait and a short instruction to preserve her face. For this
+experiment we generated a fresh control. Both versions started from the exact same
+first-pass photo and used the same story, object references, base prompt, seed, and scoring
+method. Figure~\ref{fig:portrait} shows the January pair.
+
+In January, February, and August, the evaluator chose the same face index for Maya across
+passes. Her mean score in those scenes was 0.2031 in the first pass, 0.1063 after the
+original edit, and 0.1782 when we supplied her portrait again. The portrait recovered
+0.0719 on average. We grouped these three scenes after checking which face the evaluator
+had selected.
+
+\clearpage
+\begin{figure}[htbp]
+\centering
+\panel{.15\linewidth}{\firststudy/references/person_maya_original.png}{Maya's reference portrait}\hfill
+\includegraphics[width=.83\linewidth]{experiments/iteration_01_portrait_retention_2026-11-04/figures/01_01_comparison.png}
+\caption{January. Both edits start from the first-pass photo shown here. The last edit
+also receives Maya's portrait, shown at left.}
+
+\label{fig:portrait}
+\end{figure}
+
+In October, Maya is the cook on the left. After the portrait
+edit, the evaluator gave her the center person's score of 0.2039. The cook's own score
+fell from 0.1284 to 0.0696.
+
+The object detector returned a candidate in both versions for 10 of the 11 requested
+object appearances in edited scenes. Across those ten, the mean resemblance score barely
+changed, from 0.3064 to 0.3045. A candidate alone does not tell us whether the requested
+object appeared in the right place or with the right person. We kept portrait retention
+experimental and tested whether we could direct the edit to Maya more precisely.
+
+\section{Iteration 2. Marking Maya's face}
+We located Maya in the first-pass photo and drew a red rectangle slightly larger than
+her detected face. We told the model to use her portrait for the person inside the box,
+preserve the other faces, and remove the rectangle. The box was drawn into the image.
+The model was free to change pixels anywhere in the scene.
+
+In the February edit, Maya turned toward the camera and the red rectangle stayed in the
+photo (Figure~\ref{fig:box}). That face received the highest portrait score in the
+comparison. The visible box gave us a reason to try identifying Maya in words.
+
+\section{Iteration 3. Describing Maya's role}
+We kept the portrait and the unmarked scene as inputs. This time, we added a short
+description of where Maya was and what she looked like, and again asked the model to
+preserve the other faces. We chose the target for the box and wrote each description
+by inspecting the first-pass photo.
+
+\clearpage
+\subsection{Comparing the two edits}
+We tested portrait only, box plus portrait, and role text plus portrait in January,
+February, August, and October. Within each scene, all three used the same saved
+first-pass photo and reference assets, apart from the box drawn for iteration 2.
+For the first seed, we reused the portrait-only result from iteration 1. For the
+second, we ran all three methods in the same batch. This gave us eight paired edits
+per method from four distinct starting photos. The provider can produce different
+images even when it receives the same seed.
+
+\begin{table}[htbp]
+\centering
+\caption{ArcFace similarity between Maya's portrait and the person in her role in each
+photo. Codex identified that person from numbered images. The labels were unblinded
+and have no independent human verification.}
+
+\label{tab:guided}
+\begin{tabular}{llrrr}
+\toprule
+Scene & Seed & Portrait only & Box + portrait & Role text + portrait \\
+\midrule
+January  & 1 & 0.2496 & 0.2720 & 0.2283 \\
+January  & 2 & 0.1587 & 0.2673 & 0.1880 \\
+February & 1 & 0.1743 & 0.4844 & 0.2661 \\
+February & 2 & 0.0803 & 0.2097 & 0.2944 \\
+August   & 1 & 0.1106 & 0.1441 & 0.1387 \\
+August   & 2 & 0.1131 & 0.0860 & 0.2097 \\
+October  & 1 & 0.0696 & 0.2475 & 0.1535 \\
+October  & 2 & 0.1511 & 0.0979 & 0.1206 \\
+\midrule
+Mean & & 0.1384 & 0.2261 & 0.1999 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each method raised the portrait score in 6 of 8 edits compared with its paired
+portrait-only control (Table~\ref{tab:guided}). In the first October outputs from both
+guided methods, the other woman also appears to have acquired glasses. This and the
+February box are observations from Codex's visual review.
+
+We also compared Maya's edited face with her face in the first pass. On that measure,
+the mean was 0.5047 for portrait only, 0.4355 for box guidance, and 0.4479 for role
+text. On average, both cues brought the edited face closer to the portrait while moving
+it farther from the face we started with. We kept both methods experimental.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.78\linewidth]{experiments/guidance_comparisons_2026-11-19/figures/february_initial.jpg}\hfill
+\panel[viewport=150 570 450 870,clip]{.20\linewidth}{experiments/iteration_02_box_guidance_2026-11-19/images/february_pass_2.png}{Box detail\\0.4844}
+\caption{February, first seed. The rightmost crop enlarges the face in the box-guided
+output. The red outline is visible in the generated photo.}
+
+\label{fig:box}
+\end{figure}
+
+\clearpage
+\section{Evaluation experiment. Tracking the same person through an edit}
+In October, comparing every face with Maya's portrait led the evaluator to the wrong
+person. We tested whether it could follow the cook from the first pass to the second.
+We labeled the roles in each starting photo and used those faces as references. We
+kept the detector, ArcFace, and the one-to-one matching algorithm fixed. We used the
+labels for the final photos only to check the resulting assignments.
+
+\begin{figure}[!ht]
+\centering
+\panel{.30\linewidth}{\firststudy/portrait_reference/october_pass_2.png}{October portrait-reference edit}\hfill
+\panel{.22\linewidth}{\anchorstudy/crops/october_portrait_reference_0.png}{Left cook\\0.0696}\hfill
+\panel{.22\linewidth}{\anchorstudy/crops/october_portrait_reference_1.png}{Center person\\0.2039}
+\caption{October. The cook on the left was the intended subject. The original
+matcher assigned Maya's name to the person in the center. The numbers give each
+face's similarity to Maya's portrait.}
+
+\end{figure}
+
+The detector found all 77 expected face appearances across 28 final images.
+Matching against the reference portraits agreed with the visual role labels for
+60/77 appearances. Matching against faces from the first pass agreed for 77/77.
+For the 24 portrait-conditioned images alone, the counts were 49/66 and 66/66.
+All 28 images came from four starting scenes, and most people stayed in roughly
+the same positions and poses. That made it easier to follow a role from one pass
+to the next. Agreement with those labels leaves open how much the face resembles
+the character in a new scene.
+
+In a separate test on three synthetic portraits, we varied one imaging condition
+at a time while keeping the person the same. The largest cosine drop we observed
+under the selected settings was 0.2997. A generated photo can change in several
+ways at once, so this test gives us no cutoff for deciding that a person's identity
+has changed. We still need to check the face match, the choice of person, the
+quality of the edit, and the placement of the objects separately.
+
+\section{Limitations and next steps}
+All four edited scenes came from one fictional story. Trying two seeds per guidance
+method let us compare edits of the same photo, but we still have only four starting
+scenes. We have no calibrated identity threshold or completed independent human study.
+Our next step is to collect independent ratings across more characters, poses, and
+settings. We want reviewers to judge whether they recognize the intended person,
+whether anyone else changed, and whether the requested objects are present and in
+the right place.
+
+We keep the original photos alongside the prompts, hashes, scores, and failed edits.
+The comparison figures, experiment records, and scores are indexed in
+\path{experiments/README.md}.
+
+\clearpage
+\section{Timeline and responsibilities}
+Table~\ref{tab:timeline} follows the dates in our repository and experiment records.
+We have yet to set dates or assign the remaining milestones.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Completed milestones and proposed work for the rest of the project.}
+\label{tab:timeline}
+\begin{tabularx}{\textwidth}{@{}p{1.2in}Yp{0.85in}@{}}
+\toprule
+When & Milestone & Status \\
+\midrule
+Oct. 4--6 & Story and camera-roll generation, image references, scene passes,
+and technical viewer & Complete \\
+Nov. 4 & Face evaluation, demo, and portrait-retention experiment & Complete \\
+Nov. 9--10 & Evaluation viewer, face-metric perturbation study, and ArcFace/AdaFace comparison & Complete \\
+Nov. 19 & Box and role-text experiments, paired second-seed runs, and scene-anchor evaluation & Complete \\
+After midterm & Independent blind review of identity, scene-role, and object placement on a larger set & Proposed \\
+After midterm & Refine promising generation and evaluation approaches; prepare final report and demo & Proposed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{minipage}{\linewidth}
+\subsection*{Individual contributions}
+
+\begin{itemize}
+\item Ethan Wei: \hrulefill
+\item Alistair King: \hrulefill
+\item Tanay Tandon: \hrulefill
+\end{itemize}
+\end{minipage}
+
+\subsection*{Tools and attribution}
+We used the pretrained models and hosted image generator cited below. We did not train
+the face recognition models. Codex assisted with the evaluation code, experiments, visual
+observations, and report draft. The repository documents where we obtained the research-use
+weights for InsightFace and AdaFace.
+
+\begin{thebibliography}{9}\small
+\bibitem{cloudflare} Cloudflare Workers AI. \emph{FLUX.2 [klein] 4B model documentation}.
+\url{https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/}.
+\bibitem{scrfd} J. Guo et al. ``Sample and Computation Redistribution for Efficient Face Detection.''
+\url{https://arxiv.org/abs/2105.04714}.
+\bibitem{arcface} J. Deng et al. ``ArcFace: Additive Angular Margin Loss for Deep Face Recognition.'' CVPR, 2019.
+\href{https://openaccess.thecvf.com/content_CVPR_2019/html/Deng_ArcFace_Additive_Angular_Margin_Loss_for_Deep_Face_Recognition_CVPR_2019_paper.html}{CVPR Open Access}.
+\bibitem{groundingdino} S. Liu et al. ``Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection.''
+\url{https://arxiv.org/abs/2303.05499}.
+\bibitem{dinov2} M. Oquab et al. ``DINOv2: Learning Robust Visual Features without Supervision.''
+\url{https://arxiv.org/abs/2304.07193}.
+\end{thebibliography}
+\end{document}
