@@ -1,0 +1,185 @@
+% Build with python3 demo_deck/build.py from the repository root.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array,tikz}
+\definecolor{ink}{HTML}{1B2C39}
+\definecolor{blue}{HTML}{225A7C}
+\definecolor{muted}{HTML}{4F606D}
+\definecolor{rulecolor}{HTML}{B6CAD4}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=blue}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{\leavevmode\hbox to \paperwidth{\hskip7mm
+  {\color{muted}\fontsize{8}{9}\selectfont CIS 5810\quad/\quad AI Camera Roll}\hfill
+  {\color{muted}\fontsize{8}{9}\selectfont\insertframenumber\,/\,\inserttotalframenumber}\hskip7mm}\vskip2.5mm}
+\hypersetup{pdftitle={AI Camera Roll: Character consistency across generated photos},
+  pdfauthor={Ethan Wei, Alistair King, Tanay Tandon},colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\newcommand{\heading}[2]{\vspace*{1mm}{\color{blue}\small #1\par}\vspace{1.5mm}%
+  {\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{2.5mm}}
+\newcommand{\subhead}[1]{{\color{blue}\bfseries #1}}
+\newcommand{\captiontext}[1]{{\color{muted}\small #1}}
+\newcommand{\fineRule}{\par\nointerlineskip{\color{rulecolor}\rule{\linewidth}{.55pt}}\par}
+\newcommand{\photos}{../demo_site/dist/assets/images/photos}
+\newcommand{\refs}{../demo_site/dist/assets/images/references}
+\newcommand{\repairs}{../demo_site/dist/repair-study}
+\newcommand{\handstudy}{../experiments/iteration_06_finger_protection}
+\newcommand{\jan}{\photos/000_year_1_month_01.png}
+\newcommand{\feb}{\photos/001_year_1_month_02.png}
+\newcommand{\may}{\photos/002_year_1_month_05.png}
+\newcommand{\august}{\photos/003_year_1_month_08.png}
+\newcommand{\october}{\photos/004_year_1_month_10.png}
+
+% Display the same source-pixel rectangle in each condition. All scene files are 1024 square.
+% Arguments: filename, width in cm, left, top, right, bottom (origin at top left).
+\newcommand{\photo}[6]{\begingroup
+  \pgfmathsetmacro{\fullwidth}{#2*1024/(#5-#3)}%
+  \pgfmathsetmacro{\windowheight}{#2*(#6-#4)/(#5-#3)}%
+  \begin{tikzpicture}[x=1cm,y=-1cm,inner sep=0pt,outer sep=0pt]
+    \path[use as bounding box] (0,0) rectangle (#2,\windowheight);
+    \begin{scope}[overlay]
+      \clip (0,0) rectangle (#2,\windowheight);
+      \node[anchor=north west] at ({-#3/1024*\fullwidth},{-#4/1024*\fullwidth})
+        {\includegraphics[width=\fullwidth cm]{#1}};
+    \end{scope}
+  \end{tikzpicture}\endgroup}
+\newcommand{\albumprint}[3]{\begin{minipage}[t]{4.67cm}
+  \photo{#1}{4.66}{0}{110}{1024}{715}\par\vspace{1mm}\small\textbf{#2}\quad{\color{muted}#3}
+  \end{minipage}}
+\newcommand{\photolabel}[3]{\begin{minipage}[t]{2.75cm}
+  \includegraphics[width=2.75cm]{#1}\par\vspace{1mm}\small\textbf{#2}\par
+  {\color{muted}\footnotesize #3}\end{minipage}}
+\newcommand{\kitchen}[2]{\begin{minipage}[t]{4.1cm}
+  \small\textbf{#1}\par\vspace{1mm}
+  \photo{#2}{4.03}{676}{294}{971}{431}\par\vspace{.6mm}
+  \photo{#2}{4.03}{617}{741}{891}{862}\end{minipage}}
+\newcommand{\bookedit}[3]{\begin{minipage}[t]{4.65cm}
+  \small\textbf{#1}\par\vspace{1mm}
+  \photo{#2}{4.50}{116}{694}{659}{900}\par\vspace{.6mm}
+  \photo{#2}{4.50}{216}{682}{564}{768}\par\vspace{.8mm}
+  {\color{blue}\small #3}\end{minipage}}
+
+\begin{document}
+\begin{frame}[t]
+\heading{Ethan Wei, Alistair King and Tanay Tandon}{AI Camera Roll}
+Can a model generate a year of photos in which the same person and her belongings stay recognizable?\par
+\vspace{3mm}
+\albumprint{\jan}{January}{Architecture studio}\hfill
+\albumprint{\may}{May}{By the river}\hfill
+\albumprint{\october}{October}{At home}\par
+\vspace{3mm}\fineRule\vspace{1.6mm}
+\small A writer could use Maya's album to visualize a character across scenes. For us, the recurring faces and objects provide references we can score each time they reappear.
+\end{frame}
+
+\begin{frame}[t]
+\heading{Generation pipeline}{From one prompt to five photos}
+{\small Our starting point\quad ``Maya is a 24-year-old architecture student in Philadelphia.''}\par
+\vspace{3mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.46\textwidth}
+\subhead{1\quad Write the story}\par
+\small A language model expands the prompt into a timeline of events and relationships.\par\vspace{2.5mm}
+\subhead{2\quad Plan the photos}\par
+\small A second call selects dated scenes and lists the people and objects each needs.\par\vspace{2.5mm}
+\subhead{3\quad Build the references}\par
+\small We generate one image for each recurring person or object and reuse it across scenes.
+\end{column}
+\begin{column}{.49\textwidth}
+\subhead{4\quad Generate each scene}\par
+\small FLUX.2 [klein] 4B takes the scene prompt and up to four images. When references overflow, the next pass takes the first photo and more references.\par\vspace{2mm}
+\begin{tabular}{@{}c@{\hspace{2.8mm}}c@{\hspace{3mm}}c@{}}
+\includegraphics[width=1.52cm]{\refs/people/000_person_maya_input.png}&
+\includegraphics[width=1.52cm]{\refs/objects/000_object_green_cap_input.png}&
+\photo{\may}{2.3}{0}{90}{1024}{770}\\[-1mm]
+{\scriptsize Portrait}&{\scriptsize Cap}&{\scriptsize May photo}
+\end{tabular}
+\end{column}
+\end{columns}
+\vfill\fineRule\vspace{1.2mm}
+\small Maya's album used 8 reference images (3 people, 5 objects) and 9 scene-generation passes.
+\end{frame}
+
+\begin{frame}[t]
+\heading{Midterm evaluation}{Maya's face score fell in all four edits}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\textwidth}
+\subhead{Face similarity}\par\vspace{1mm}
+\small We align each face using SCRFD landmarks. ArcFace encodes it as a vector. A higher cosine similarity to Maya's portrait means a closer match.\par\vspace{2mm}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule \textbf{Scene}&\textbf{Pass 1}&\textbf{Pass 2}\\\midrule
+January&0.4456&0.1453\\
+February&0.3081&0.0618\\
+August&0.3418&0.2231\\
+October&0.1091&0.0575\\\bottomrule
+\end{tabular*}\par\vspace{1mm}
+\captiontext{May needed only one pass.}
+\end{column}
+\begin{column}{.48\textwidth}
+\subhead{What we tried next}\par\vspace{1mm}
+\small We added Maya's portrait to the second pass. Then we marked her face or described her role. Each cue beat the portrait alone in 6 of 8 paired edits. Both reduced average similarity to her starting face.\par\vspace{2mm}
+\subhead{Object similarity}\par\vspace{1mm}
+\small Grounding DINO finds the named object. DINOv2 scores its crop against a reference. Adding the portrait barely changed mean similarity across 10 matched appearances, from \textbf{0.3064} to \textbf{0.3045}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]
+\heading{Post-midterm iteration 1 \enspace/\enspace October}{One repair added two blue mugs}
+\small We asked Gemini 3.1 Flash Image to put Maya's blue mug on the windowsill.\par\vspace{2mm}
+\begin{minipage}[t]{1.66cm}
+\small\strut\par\vspace{7.5mm}\textbf{Sill}\par{\scriptsize Target}\par\vspace{11.2mm}
+\textbf{Table}\par{\scriptsize Outside box}
+\end{minipage}\hfill
+\kitchen{Original photo}{\october}\hfill
+\kitchen{Full-frame edit}{\repairs/october/full-frame.png}\hfill
+\kitchen{Region-locked edit}{\repairs/october/locked.png}\par
+\vspace{1.7mm}
+\small The model edited a crop around the sill. We blended only the selected box back into the photo.
+\end{frame}
+
+\begin{frame}[t]
+\heading{Post-midterm iteration 1 \enspace/\enspace Three paired repairs}{How much changed outside the repair box?}
+We compared each edit with its source. A pixel counted as changed if any red, green or blue value shifted by at least 24 on the 0--255 scale.\par\vspace{3mm}
+\small\renewcommand{\arraystretch}{1.38}
+\begin{tabularx}{\linewidth}{@{}lXrrr@{}}
+\toprule
+\textbf{Scene}&\textbf{Requested repair}&\textbf{Pixels outside box}&\textbf{Full-frame edit}&\textbf{Region-locked}\\\midrule
+January&Open the sketchbook&880,672&10,911 (1.24\%)&0 (0\%)\\
+May&Add grease to the cap&1,039,224&90,677 (8.73\%)&0 (0\%)\\
+October&Put the mug on the sill&1,012,720&12,429 (1.23\%)&0 (0\%)\\
+\bottomrule
+\end{tabularx}\par\vspace{3mm}
+\small The compositor copies the original outside the box. All three outputs matched there even under exact RGB comparison. Inside the box, the model could still overwrite a detail we wanted to keep.\par
+\vfill\captiontext{One unseeded model output per method per scene, all from Maya's album.}
+\end{frame}
+
+\begin{frame}[t]
+\heading{Post-midterm iteration 2 \enspace/\enspace January}{A hand mask preserved Maya's fingers}
+\small We traced the fingers on the source photo and blended them into the same saved sketchbook edit.\par\vspace{2mm}
+\bookedit{Source photo}{\jan}{Hand pixels changed vs.\ source}\hfill
+\bookedit{Rectangle only}{\repairs/january/locked.png}{\textbf{28.6\%}\quad (2,602 of 9,092)}\hfill
+\bookedit{Rectangle + hand mask}{\handstudy/finger-protected.png}{\textbf{2.9\%}\quad (262 of 9,092)}\par
+\vspace{2mm}\fineRule\vspace{1mm}
+\small All 262 remaining changes were on the blended edge. All 8,400 pixels in the sampled drawing patch still matched the earlier repair.
+\end{frame}
+
+\begin{frame}[t]
+\heading{Live comparison}{Maya's album}
+\photolabel{\jan}{January}{Studio}\hfill
+\photolabel{\feb}{February}{Apartment dinner}\hfill
+\photolabel{\may}{May}{Riverside}\hfill
+\photolabel{\august}{August}{Birthday picnic}\hfill
+\photolabel{\october}{October}{Kitchen}\par
+\vspace{3.4mm}
+\href{http://127.0.0.1:5812/repair.html\#october}{\textbf{Open October's kitchen} $\rightarrow$}\quad
+\href{http://127.0.0.1:5812/repair.html\#january}{January's sketchbook}\quad
+\href{http://127.0.0.1:5812/\#album}{Full album}\par\vspace{1.3mm}
+\small Watch the glass beside Jonah's bowl as we switch between the two repairs.\par
+\vfill\fineRule\vspace{1mm}
+\small\subhead{Next test}\quad On new albums, ask independent viewers whether the requested detail was fixed and whether the edit looks natural.
+\end{frame}
+\end{document}

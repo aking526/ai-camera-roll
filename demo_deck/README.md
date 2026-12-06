@@ -1,32 +1,29 @@
 # AI Camera Roll class presentation
 
-[Open the slides](ai-camera-roll-demo.pdf) · [Play the 44-second backup](demo-backup.mp4)
+[Presentation PDF](ai-camera-roll-demo.pdf) · [Editable Beamer source](ai-camera-roll-demo.tex) · [44-second demo video](demo-backup.mp4)
 
-Start the [local server](../demo_site/README.md#run) and leave [October’s kitchen](http://127.0.0.1:5812/repair.html#october) open in a browser tab. The demo uses saved photos. If you switch to the backup, talk over the video.
+Start the [local server](../demo_site/README.md#run) before class and leave [October’s kitchen](http://127.0.0.1:5812/repair.html#october) open. The comparisons use saved photos. The timing below allows 45 seconds for the demo and finishes at 4:40.
 
-## Speaker notes
+## Ethan · The project and pipeline · 0:00–1:15
 
-The target is 4 minutes 25 seconds, including the live demo.
+1. **Why generate a camera roll?** “A writer might describe Maya in one sentence and want to see her at work, on a bike ride, and at home. Each photo can look convincing on its own. Put them side by side and you can ask a harder question. Do you recognize the same person and her belongings months later?” The album gives us a way to study that question.
+2. **From a prompt to five photos.** Follow one example through the diagram. “We started with a 24-year-old architecture student in Philadelphia. A language model writes her story, then selects dated moments and lists the people and objects each needs. We generate a portrait or object photo once and reuse it as a reference. FLUX.2 can take four reference images per call. When a scene needs another pass, the previous photo takes one slot and we supply more references in the others.” This album took nine scene-generation passes for five photos.
 
-### Ethan · Slides 1–2 · 0:00–1:20
+## Tanay · Measuring drift and testing a repair · 1:15–2:55
 
-1. “This is Maya in January, May and October. All we gave the program was a description of her. A writer could keep an album like this beside a draft. We wanted to see whether you’d still recognize Maya and her things when she went from her studio to a bike ride.” With enough albums, researchers could also study whether AI can pick out someone’s routines from their photos. That’s a possible use for a future dataset.
-2. “Our prompt began, ‘Maya is a 24-year-old architecture student in Philadelphia.’” A language model writes her story and picks moments to photograph. It makes a list of the people and objects in each scene. Point to the portrait and cap. “We generate those pictures once. To make the May photo, we send the image model the river scene and its references. If they won’t all fit in one pass, we edit the first image with the rest.”
+3. **The midterm baseline.** “SCRFD finds the face. ArcFace describes it as a vector, and we compare that vector with Maya’s reference portrait. January fell from 0.446 to 0.145 after the second pass. We supplied Maya’s portrait again, then tried marking her face or describing her role. Each cue improved the portrait score in six of eight comparisons, while the edited face looked less like the starting face on average by the same measure. For objects, Grounding DINO locates the object and DINOv2 compares it with its reference.” In a separate midterm portrait-retention trial, the mean object score stayed near 0.30 for both methods. Neither score measures the quality of the whole picture.
+4. **Post-midterm iteration 1.** Point to the sill, then Jonah’s glass. “October called for a chipped blue mug on the windowsill. Gemini added it when we sent the whole frame, but it also turned Jonah’s glass into another mug. We tried sending a crop around the window and blending only our selected box back into the original. The mug appears on the sill and the glass stays where it was.” Both versions used the same starting photo, object reference, model and core request.
+5. **What changed outside the box?** “We counted a pixel if any red, green or blue value shifted by at least 24 on the 0–255 scale. The full-frame edits changed about 11,000 pixels in January, 91,000 in May and 12,000 in October outside the intended box. The region-locked versions changed zero. The compositor enforces that boundary. We still have to inspect what happens inside it.”
 
-### Tanay · Slides 3–4 · 1:20–2:30
+## Alistair · Protecting the fingers and showing the result · 2:55–4:40
 
-3. “The October story calls for Maya’s blue mug on the windowsill. It was missing, so we asked the model to add it.” Give people a second to find it. “Now look down by Jonah’s bowl. His glass turned into a mug too.”
-4. Follow the glass across the bottom row. “Here’s the original glass. Here’s what happened when the model could edit the whole photo. On the right we gave it a close-up of the window, but only copied the windowsill back. Now Maya has her mug and Jonah still has his glass.” We tried that on three photos and compared each with its original. Every pixel outside the box matched.
+6. **Post-midterm iteration 2.** “January shows where the rectangle fell short. It opened the sketchbook, but it also redrew Maya’s fingers on the cover. We kept the same saved model output, traced the visible hands on the original and blended the original pixels back along the hand edge. The share of marked hand pixels that changed dropped from 28.6% to 2.9%, including the edge. All 8,400 pixels in our drawing sample still matched the previous repair exactly.” This test isolates the mask change and required no new generation.
+7. **Live comparison and limits.** In October’s kitchen, choose **Full-frame edit** and drag the divider across the glass by Jonah’s bowl. Switch to **Region-locked edit** and compare the same spot. Allow 45 seconds, including the switch from the slides. The [January comparison](http://127.0.0.1:5812/repair.html#january) is available for questions. Close with “We tested three regions in one album and traced one pair of hands. Our next test would give unfamiliar albums to independent viewers and ask whether the edit fixed the requested detail and still looked natural.”
 
-### Alistair · Slides 5–6 · 2:30–4:25
+## Evidence for questions
 
-5. “That box worked until something we wanted to keep was inside it. Look where Maya’s fingertip meets the book. The sketch is there, but part of her finger disappeared.” Point from the middle close-up to the right. “We reused that book edit and traced her hands on the original photo. In the area we marked, about 29% of the pixels had changed before. Afterward it was about 3%, including the edge.” We traced this one by hand.
-6. Open **October’s kitchen**. Choose **Full-frame edit** and drag the divider across the glass by the bowl. Switch to **Region-locked edit** and drag it back across the same spot. If someone asks about the hand, open [January’s comparison](http://127.0.0.1:5812/repair.html#january). “Next we’d hand someone a different album and see what they can fix.”
+- The January face scores compare each pass with the same portrait. Pose and face selection can affect that score. In a separate comparison, mean object similarity was 0.3064 for the original second pass and 0.3045 when Maya’s portrait was reintroduced. The means cover the 10 of 11 requested object appearances detected in both outputs. [Midterm report](../midterm_report_draft_2.tex)
+- Each region-repair condition used one unseeded Gemini 3.1 Flash Image sample per scene. The crop condition also asked the model to maintain the framing. Exact off-target counts were 10,911, 90,677 and 12,429 at the 24-level threshold. Even under exact RGB comparison the region-locked outputs had zero differences outside the box. [Three-scene comparison](../experiments/iteration_05_region_repair/README.md)
+- The hand calculation covers 9,092 pixels inside the repair rectangle, including 744 partially protected edge pixels. The counts fell from 2,602 to 262 at the same threshold. Every remaining change was on the blended edge. The drawing comparison uses exact RGB equality against the earlier repair. [January measurements](../experiments/iteration_06_finger_protection/README.md)
 
-## Numbers to have handy
-
-- The January face score fell from 0.446 on the first pass to 0.145 after the original edit. Both compare Maya’s face with her reference portrait. In October the evaluator also picked the wrong person for her score. Those findings were in the midterm. [Midterm report](../midterm_report_draft_2.tex)
-- For the mug, both versions started with the same photo, object reference, requested edit and Gemini model. The crop version also asked the model to preserve its framing. We saved one output per method per scene. The pixel checks tell us what stayed put. Whether the repair looks natural still takes a separate judgment. [Three-scene comparison](../experiments/iteration_05_region_repair/README.md)
-- For the hand, we counted a pixel when at least one color channel shifted by 24 levels out of 255. The count fell from 2,602 to 262 out of 9,092 marked pixels. The 262 were all on the blended edge. All 8,400 pixels in the sampled part of the drawing matched the previous repair exactly. We reused the saved book edit for both versions. [January measurements](../experiments/iteration_06_finger_protection/README.md)
-
-To rebuild the PDF from the repository root, run `uv run --with reportlab python demo_deck/build.py`.
+To rebuild the Beamer PDF with Tectonic, run `python3 demo_deck/build.py` from the repository root.
