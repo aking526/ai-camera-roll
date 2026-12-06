@@ -2,7 +2,7 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{booktabs,tabularx,array,tikz}
+\usepackage{tikz}
 \definecolor{ink}{HTML}{1B2C39}
 \definecolor{blue}{HTML}{225A7C}
 \definecolor{muted}{HTML}{4F606D}
@@ -25,8 +25,12 @@
 \newcommand{\fineRule}{\par\nointerlineskip{\color{rulecolor}\rule{\linewidth}{.55pt}}\par}
 \newcommand{\photos}{../demo_site/dist/assets/images/photos}
 \newcommand{\refs}{../demo_site/dist/assets/images/references}
+\newcommand{\facecrops}{../evaluation/results/crops}
+\newcommand{\objectcrops}{../experiments/iteration_01_portrait_retention_2026-11-04/evidence/objects}
+\newcommand{\portraitstudy}{../experiments/iteration_01_portrait_retention_2026-11-04/images}
+\newcommand{\boxstudy}{../experiments/iteration_02_box_guidance_2026-11-19}
+\newcommand{\rolestudy}{../experiments/iteration_03_role_guidance_2026-11-19}
 \newcommand{\repairs}{../demo_site/dist/repair-study}
-\newcommand{\handstudy}{../experiments/iteration_06_finger_protection}
 \newcommand{\jan}{\photos/000_year_1_month_01.png}
 \newcommand{\feb}{\photos/001_year_1_month_02.png}
 \newcommand{\may}{\photos/002_year_1_month_05.png}
@@ -46,140 +50,260 @@
         {\includegraphics[width=\fullwidth cm]{#1}};
     \end{scope}
   \end{tikzpicture}\endgroup}
-\newcommand{\albumprint}[3]{\begin{minipage}[t]{4.67cm}
-  \photo{#1}{4.66}{0}{110}{1024}{715}\par\vspace{1mm}\small\textbf{#2}\quad{\color{muted}#3}
-  \end{minipage}}
 \newcommand{\photolabel}[3]{\begin{minipage}[t]{2.75cm}
   \includegraphics[width=2.75cm]{#1}\par\vspace{1mm}\small\textbf{#2}\par
   {\color{muted}\footnotesize #3}\end{minipage}}
-\newcommand{\kitchen}[2]{\begin{minipage}[t]{4.1cm}
-  \small\textbf{#1}\par\vspace{1mm}
-  \photo{#2}{4.03}{676}{294}{971}{431}\par\vspace{.6mm}
-  \photo{#2}{4.03}{617}{741}{891}{862}\end{minipage}}
-\newcommand{\bookedit}[3]{\begin{minipage}[t]{4.65cm}
-  \small\textbf{#1}\par\vspace{1mm}
-  \photo{#2}{4.50}{116}{694}{659}{900}\par\vspace{.6mm}
-  \photo{#2}{4.50}{216}{682}{564}{768}\par\vspace{.8mm}
-  {\color{blue}\small #3}\end{minipage}}
+\newcommand{\inputthumb}[2]{\begin{minipage}[t]{1.36cm}\centering
+  \includegraphics[width=.92cm]{#1}\par{\scriptsize #2}\end{minipage}}
+\newcommand{\referenceimage}[2]{\begin{minipage}[t]{2.44cm}\centering
+  \includegraphics[width=2.32cm]{\refs/#1}\par\vspace{.7mm}
+  \small #2\end{minipage}}
+\newcommand{\scorecrop}[3]{\begin{minipage}[t]{2.30cm}\centering
+  \raisebox{-.5\height}[1cm][1cm]{%
+    \includegraphics[width=1.92cm,height=1.92cm,keepaspectratio]{#1}}\par\vspace{1mm}
+  {\footnotesize #2}\par{\small\strut\textbf{#3}}\end{minipage}}
+\newcommand{\kitchen}[5]{\begin{minipage}[t]{4.1cm}
+  \small\subhead{#1}\par{\footnotesize\strut #2}\par\vspace{1mm}
+  \photo{#3}{4.03}{676}{330}{971}{410}\par{\footnotesize\strut #4}\par\vspace{1mm}
+  \photo{#3}{4.03}{617}{773}{891}{853}\par{\footnotesize\strut #5}\end{minipage}}
+\newcommand{\guidancepanel}[3]{\begin{minipage}[t]{3.46cm}\centering
+  \small\subhead{#1}\par\vspace{.9mm}
+  \photo{#2}{3.40}{15}{130}{730}{640}\par\vspace{1mm}
+  \small\textbf{#3}\end{minipage}}
 
 \begin{document}
 \begin{frame}[t]
-\heading{Ethan Wei, Alistair King and Tanay Tandon}{AI Camera Roll}
-Can a model generate a year of photos in which the same person and her belongings stay recognizable?\par
-\vspace{3mm}
-\albumprint{\jan}{January}{Architecture studio}\hfill
-\albumprint{\may}{May}{By the river}\hfill
-\albumprint{\october}{October}{At home}\par
-\vspace{3mm}\fineRule\vspace{1.6mm}
-\small A writer could use Maya's album to visualize a character across scenes. For us, the recurring faces and objects provide references we can score each time they reappear.
+\heading{Ethan Wei, Alistair King and Tanay Tandon}{Synthetic Camera Roll}
+\vspace{4mm}
+\begin{itemize}
+  \fontsize{14}{20}\selectfont
+  \setlength{\itemsep}{4mm}
+  \item \textbf{Guiding question:} Can a model generate a sequence of photos in which the same person and their belongings stay recognizable?
+  \item We tested different ways to guide existing text-to-image models with their weights kept fixed, and explored how to measure consistency across photos.
+  \item Each time a face or object reappears, we score how closely it matches its reference image.
+\end{itemize}
 \end{frame}
 
 \begin{frame}[t]
-\heading{Generation pipeline}{From one prompt to five photos}
-{\small Our starting point\quad ``Maya is a 24-year-old architecture student in Philadelphia.''}\par
-\vspace{3mm}
+\heading{Generation pipeline}{From a character brief to a camera roll}
+\vspace{2mm}
+{\centering
+\begin{tikzpicture}[
+  stage/.style={draw=rulecolor, fill=blue!5, rounded corners=2pt, line width=.65pt,
+    minimum width=4.50cm, minimum height=2.48cm, text width=4.22cm,
+    align=center, inner sep=0pt},
+  flow/.style={-latex, draw=blue, line width=1pt, shorten <=1.3pt, shorten >=1.3pt}]
+  \node[stage] (story) at (0,0) {\textbf{Write the story}\\[1mm]
+    {\footnotesize\color{blue}DeepSeek V4.1 Flash}\\[1.5mm]
+    {\small Expand the brief into\\ a fictional life story.}};
+  \node[stage] (plan) at (4.92,0) {\textbf{Plan the photos}\\[1mm]
+    {\footnotesize\color{blue}DeepSeek V4.1 Flash}\\[1.5mm]
+    {\small Pick dated scenes and list\\ the people and objects.}};
+  \node[stage] (refprompts) at (9.84,0) {\textbf{Reference prompts}\\[1mm]
+    {\footnotesize\color{blue}DeepSeek V4.1 Flash}\\[1.5mm]
+    {\small Write prompts for\\ portraits and objects.}};
+  \node[stage] (references) at (9.84,-3.10) {\textbf{Build references}\\[1mm]
+    {\footnotesize\color{blue}FLUX.2 [klein] 4B}\\[1.5mm]
+    {\small Generate reusable portraits\\ and object images.}};
+  \node[stage] (sceneprompts) at (4.92,-3.10) {\textbf{Write scene prompts}\\[1mm]
+    {\footnotesize\color{blue}DeepSeek V4.1 Flash}\\[1.5mm]
+    {\small Turn each photo plan into\\ instructions for each pass.}};
+  \node[stage] (scenes) at (0,-3.10) {\textbf{Generate scenes}\\[1mm]
+    {\footnotesize\color{blue}FLUX.2 [klein] 4B}\\[1.5mm]
+    {\small Render with prompts\\ and reference images.}};
+  \draw[flow] (story.east) -- (plan.west);
+  \draw[flow] (plan.east) -- (refprompts.west);
+  \draw[flow] (refprompts.south) -- (references.north);
+  \draw[flow] (references.west) -- (sceneprompts.east);
+  \draw[flow] (sceneprompts.west) -- (scenes.east);
+\end{tikzpicture}\par}
+\end{frame}
+
+\begin{frame}[t]
+\heading{Generation pipeline \enspace/\enspace Text example}{From a story to one planned photo}
+\vspace{1mm}
+{\centering
+\begin{tikzpicture}[
+  input/.style={anchor=north west, inner sep=0pt},
+  example/.style={anchor=north west, draw=rulecolor, fill=blue!5,
+    rounded corners=2pt, line width=.65pt, inner sep=3mm}]
+  \node[input] at (.3,0) {\parbox[t]{6.15cm}{\raggedright\small
+    \subhead{LLM call 1 input}\par\vspace{1mm}
+    We ask for a one-year story.\par
+    ``Maya is a 24-year-old architecture student in Philadelphia.''}};
+  \node[input] at (7.95,0) {\parbox[t]{6.15cm}{\raggedright\small
+    \subhead{LLM call 2 input}\par\vspace{1mm}
+    We pass in the full story from call 1 and ask for five photo ideas per year.}};
+  \node[example] (story) at (0,-2.07) {\parbox[t][3.1cm][t]{6.15cm}{%
+    \raggedright
+    \subhead{Output 1 \enspace/\enspace Life story excerpt}\par\vspace{2mm}
+    Maya works at a bakery before dawn and stays late in the architecture studio. On weekends, she sketches rowhouse cornices.}};
+  \node[example] (plan) at (7.65,-2.07) {\parbox[t][3.1cm][t]{6.15cm}{%
+    \raggedright
+    \subhead{Output 2 \enspace/\enspace Photo plan excerpt}\par\vspace{2mm}
+    \textbf{January, year 1}\enspace Late night in the studio. Maya's sketchbook lies open to a cornice drawing.\par\vspace{1.5mm}
+    \small\textbf{People} Maya, Jonah\par
+    \textbf{Objects} Cap, sketchbook, blue mug}};
+  \draw[-latex,draw=blue,line width=1pt,shorten <=1.4pt,shorten >=1.4pt] (story.east) -- (plan.west);
+\end{tikzpicture}\par}
+\end{frame}
+
+\begin{frame}[t]
+\heading{Generation pipeline \enspace/\enspace Maya's album}{Reference images for the album}
+\begin{minipage}[c]{1.75cm}\subhead{People}\end{minipage}\hfill
+\begin{minipage}[c]{12.45cm}\centering
+  \referenceimage{people/000_person_maya_input.png}{Maya}\hspace{5mm}%
+  \referenceimage{people/001_person_priya_input.png}{Priya}\hspace{5mm}%
+  \referenceimage{people/002_person_jonah_input.png}{Jonah}
+\end{minipage}\par
+\vspace{2mm}\fineRule\vspace{2mm}
+\begin{minipage}[c]{1.75cm}\subhead{Objects}\end{minipage}\hfill
+\begin{minipage}[c]{12.45cm}\centering
+  \referenceimage{objects/000_object_green_cap_input.png}{Green cap}\hfill
+  \referenceimage{objects/001_object_blue_bike_input.png}{Blue bike}\hfill
+  \referenceimage{objects/002_object_sketchbook_input.png}{Sketchbook}\hfill
+  \referenceimage{objects/003_object_cast_iron_skillet_input.png}{Cast-iron skillet}\hfill
+  \referenceimage{objects/004_object_blue_mug_input.png}{Blue mug}
+\end{minipage}
+\end{frame}
+
+\begin{frame}[t]
+\heading{Generation pipeline \enspace/\enspace January studio}{How a photo gets built}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}\centering
+\subhead{Pass 1 \enspace/\enspace Four image inputs}\par\vspace{1mm}
+\inputthumb{\refs/people/000_person_maya_input.png}{Maya}\hspace{.8mm}%
+\inputthumb{\refs/people/002_person_jonah_input.png}{Jonah}\hspace{.8mm}%
+\inputthumb{\refs/objects/000_object_green_cap_input.png}{Cap}\hspace{.8mm}%
+\inputthumb{\refs/objects/002_object_sketchbook_input.png}{Sketchbook}\par\vspace{1.2mm}
+\photo{\photos/000/pass_00.png}{4.15}{0}{174}{1024}{931}
+\end{column}
+\begin{column}{.48\textwidth}\centering
+\subhead{Pass 2 \enspace/\enspace Two image inputs}\par\vspace{1mm}
+\inputthumb{\photos/000/pass_00.png}{Pass 1}\hspace{.8mm}%
+\inputthumb{\refs/objects/004_object_blue_mug_input.png}{Blue mug}\par\vspace{1.2mm}
+\photo{\photos/000/pass_01.png}{4.15}{0}{174}{1024}{931}
+\end{column}
+\end{columns}
+\vspace{1mm}\fineRule\vspace{.8mm}
+\makebox[.48\textwidth]{\footnotesize\subhead{Prompt}\enspace Build the studio scene without the mug.}\hfill
+\makebox[.48\textwidth]{\footnotesize\subhead{Prompt}\enspace Add the blue mug. Preserve the scene.}\par
+{\centering\tiny\color{muted}Prompts shown in abbreviated form.\par}
+\end{frame}
+
+\iffalse % Repair slides hidden from the presentation.
+\begin{frame}[t]
+\heading{Photo repair \enspace/\enspace October kitchen}{What should change in this photo?}
 \begin{columns}[T,onlytextwidth]
 \begin{column}{.46\textwidth}
-\subhead{1\quad Write the story}\par
-\small A language model expands the prompt into a timeline of events and relationships.\par\vspace{2.5mm}
-\subhead{2\quad Plan the photos}\par
-\small A second call selects dated scenes and lists the people and objects each needs.\par\vspace{2.5mm}
-\subhead{3\quad Build the references}\par
-\small We generate one image for each recurring person or object and reuse it across scenes.
+\subhead{Original photo}\par\vspace{1mm}
+\begin{tikzpicture}[x=5.4cm,y=-5.4cm]
+  \node[anchor=north west,inner sep=0pt] at (0,0) {\includegraphics[width=5.4cm]{\october}};
+  % The outlined coordinates are the manually selected repair box in the source image.
+  \coordinate (silltop) at ({695/1024},{287/1024});
+  \coordinate (sillbottom) at ({944/1024},{431/1024});
+  \draw[white,line width=2.5pt] (silltop) rectangle (sillbottom);
+  \draw[blue,line width=1.25pt] (silltop) rectangle (sillbottom);
+  \node[anchor=south east,fill=white,text=blue,font=\scriptsize\bfseries,inner sep=2pt]
+    at ({944/1024},{287/1024}) {Manually selected box};
+\end{tikzpicture}
 \end{column}
-\begin{column}{.49\textwidth}
-\subhead{4\quad Generate each scene}\par
-\small FLUX.2 [klein] 4B takes the scene prompt and up to four images. When references overflow, the next pass takes the first photo and more references.\par\vspace{2mm}
-\begin{tabular}{@{}c@{\hspace{2.8mm}}c@{\hspace{3mm}}c@{}}
-\includegraphics[width=1.52cm]{\refs/people/000_person_maya_input.png}&
-\includegraphics[width=1.52cm]{\refs/objects/000_object_green_cap_input.png}&
-\photo{\may}{2.3}{0}{90}{1024}{770}\\[-1mm]
-{\scriptsize Portrait}&{\scriptsize Cap}&{\scriptsize May photo}
-\end{tabular}
-\end{column}
-\end{columns}
-\vfill\fineRule\vspace{1.2mm}
-\small Maya's album used 8 reference images (3 people, 5 objects) and 9 scene-generation passes.
-\end{frame}
-
-\begin{frame}[t]
-\heading{Midterm evaluation}{Maya's face score fell in all four edits}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.47\textwidth}
-\subhead{Face similarity}\par\vspace{1mm}
-\small We align each face using SCRFD landmarks. ArcFace encodes it as a vector. A higher cosine similarity to Maya's portrait means a closer match.\par\vspace{2mm}
-\renewcommand{\arraystretch}{1.04}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
-\toprule \textbf{Scene}&\textbf{Pass 1}&\textbf{Pass 2}\\\midrule
-January&0.4456&0.1453\\
-February&0.3081&0.0618\\
-August&0.3418&0.2231\\
-October&0.1091&0.0575\\\bottomrule
-\end{tabular*}\par\vspace{1mm}
-\captiontext{May needed only one pass.}
-\end{column}
-\begin{column}{.48\textwidth}
-\subhead{What we tried next}\par\vspace{1mm}
-\small We added Maya's portrait to the second pass. Then we marked her face or described her role. Each cue beat the portrait alone in 6 of 8 paired edits. Both reduced average similarity to her starting face.\par\vspace{2mm}
-\subhead{Object similarity}\par\vspace{1mm}
-\small Grounding DINO finds the named object. DINOv2 scores its crop against a reference. Adding the portrait barely changed mean similarity across 10 matched appearances, from \textbf{0.3064} to \textbf{0.3045}.
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}[t]
-\heading{Post-midterm iteration 1 \enspace/\enspace October}{One repair added two blue mugs}
-\small We asked Gemini 3.1 Flash Image to put Maya's blue mug on the windowsill.\par\vspace{2mm}
-\begin{minipage}[t]{1.66cm}
-\small\strut\par\vspace{7.5mm}\textbf{Sill}\par{\scriptsize Target}\par\vspace{11.2mm}
-\textbf{Table}\par{\scriptsize Outside box}
+\begin{column}{.50\textwidth}
+\subhead{Original prompts}\enspace\captiontext{FLUX.2 [klein] 4B}\par\vspace{1mm}
+{\small
+\textbf{Pass 1}\enspace Show Maya cooking chili in the kitchen, with Priya and Jonah by the table.\par\vspace{1mm}
+\textbf{Pass 2}\enspace Put the blue mug on the windowsill and hang the green cap by the door.\par\vspace{1mm}
+The cap appears. The sill has no mug.\par}
+\vspace{2.5mm}\fineRule\vspace{1.5mm}
+\subhead{Repair prompt}\enspace\captiontext{Gemini 3.1 Flash Image}\par\vspace{1mm}
+\begin{minipage}[c]{1.35cm}\centering
+  \includegraphics[width=1.10cm]{\refs/objects/004_object_blue_mug_input.png}\par
+  {\tiny Mug reference}
 \end{minipage}\hfill
-\kitchen{Original photo}{\october}\hfill
-\kitchen{Full-frame edit}{\repairs/october/full-frame.png}\hfill
-\kitchen{Region-locked edit}{\repairs/october/locked.png}\par
-\vspace{1.7mm}
-\small The model edited a crop around the sill. We blended only the selected box back into the photo.
+\begin{minipage}[c]{5.65cm}\raggedright\small
+  Place one chipped blue mug on the right half of the windowsill. Use the mug reference and keep the rest of the photo unchanged.
+\end{minipage}\par\vspace{1.5mm}
+{\scriptsize\color{muted}Prompts shown in abbreviated form.}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}[t]
-\heading{Post-midterm iteration 1 \enspace/\enspace Three paired repairs}{How much changed outside the repair box?}
-We compared each edit with its source. A pixel counted as changed if any red, green or blue value shifted by at least 24 on the 0--255 scale.\par\vspace{3mm}
-\small\renewcommand{\arraystretch}{1.38}
-\begin{tabularx}{\linewidth}{@{}lXrrr@{}}
-\toprule
-\textbf{Scene}&\textbf{Requested repair}&\textbf{Pixels outside box}&\textbf{Full-frame edit}&\textbf{Region-locked}\\\midrule
-January&Open the sketchbook&880,672&10,911 (1.24\%)&0 (0\%)\\
-May&Add grease to the cap&1,039,224&90,677 (8.73\%)&0 (0\%)\\
-October&Put the mug on the sill&1,012,720&12,429 (1.23\%)&0 (0\%)\\
-\bottomrule
-\end{tabularx}\par\vspace{3mm}
-\small The compositor copies the original outside the box. All three outputs matched there even under exact RGB comparison. Inside the box, the model could still overwrite a detail we wanted to keep.\par
-\vfill\captiontext{One unseeded model output per method per scene, all from Maya's album.}
+\heading{Photo repair \enspace/\enspace October kitchen}{How a local photo repair works}
+\small\subhead{Requested edit}\enspace Add one chipped blue mug to the windowsill.\par\vspace{1mm}
+\begin{minipage}[t]{1.65cm}
+  \raggedright
+  \vspace*{11.5mm}\small\textbf{Windowsill}\par{\scriptsize Edit target}\par
+  \vspace{8.5mm}\textbf{Table}\par{\scriptsize Outside box}
+\end{minipage}\hfill
+\kitchen{Original photo}{Before the edit}{\october}{No mug}{Drinking glass}\hfill
+\kitchen{Full-frame edit}{Gemini edits the whole photo}{\repairs/october/full-frame.png}{Mug added}{Glass turns into a mug}\hfill
+\kitchen{Region-locked result}{Our blend of the edited crop}{\repairs/october/locked.png}{Mug added}{Original glass preserved}\par
+\vspace{1mm}\fineRule\vspace{.7mm}
+\small\subhead{To lock the edit}\enspace Gemini edits a larger crop around the box using the mug reference.\par
+We blend the crop into the original only inside the box, fading it in over 10 pixels from the edge.
+\end{frame}
+\fi
+
+\begin{frame}[t]
+\heading{Evaluation \enspace/\enspace January studio}{How we score faces and objects}
+We score each crop against its reference. A higher score means a closer match.\par\vspace{3mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.51\textwidth}\raggedright
+\subhead{Face similarity}\par\vspace{.7mm}
+\small SCRFD finds faces. ArcFace compares each assigned face with its reference portrait.\par\vspace{2mm}
+\scorecrop{\facecrops/person_maya_face_0.png}{Maya reference}{}\hfill
+\scorecrop{\facecrops/scene_0_pass_0_face_0.png}{January pass 1}{0.446}\hfill
+\scorecrop{\facecrops/scene_0_pass_1_face_0.png}{January pass 2}{0.145}\par\vspace{2mm}
+Maya's score fell in all four two-pass scenes.\par
+\captiontext{Pose and face assignment can affect the score.}
+\end{column}
+\begin{column}{.44\textwidth}\raggedright
+\subhead{Object similarity}\par\vspace{.7mm}
+\small Grounding DINO finds the object. DINOv2 compares the crop to its reference.\par\vspace{2mm}
+\scorecrop{\objectcrops/object_green_cap_reference.png}{Cap reference}{}\hspace{3mm}%
+\scorecrop{\objectcrops/historical_0_object_green_cap_0.png}{January pass 2}{0.397}\par\vspace{2mm}
+The cap's angle and lighting differ from the reference, which may lower its score.
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}[t]
-\heading{Post-midterm iteration 2 \enspace/\enspace January}{A hand mask preserved Maya's fingers}
-\small We traced the fingers on the source photo and blended them into the same saved sketchbook edit.\par\vspace{2mm}
-\bookedit{Source photo}{\jan}{Hand pixels changed vs.\ source}\hfill
-\bookedit{Rectangle only}{\repairs/january/locked.png}{\textbf{28.6\%}\quad (2,602 of 9,092)}\hfill
-\bookedit{Rectangle + hand mask}{\handstudy/finger-protected.png}{\textbf{2.9\%}\quad (262 of 9,092)}\par
+\heading{Face consistency \enspace/\enspace February dinner}{Guiding face edits}
+SCRFD detects faces. The experimenter visually checks that the left-hand face is Maya. Our script pads that detection box and draws it in red.\par\vspace{3mm}
+\guidancepanel{Box-marked input}{\boxstudy/inputs/february_box.png}{ArcFace scores $\rightarrow$}\hfill
+\guidancepanel{Portrait only}{\portraitstudy/portrait_reference/february_pass_2.png}{0.174}\hfill
+\guidancepanel{Box + portrait}{\boxstudy/images/february_pass_2.png}{0.484}\hfill
+\guidancepanel{Role text + portrait}{\rolestudy/images/february_pass_2.png}{0.266}\par
 \vspace{2mm}\fineRule\vspace{1mm}
-\small All 262 remaining changes were on the blended edge. All 8,400 pixels in the sampled drawing patch still matched the earlier repair.
+\small\subhead{Role cue}\enspace ``The person on the left with glasses and a gray sweater, holding the serving spoon.''\par
+The box-guided output copied the red outline into the photo.
 \end{frame}
 
 \begin{frame}[t]
-\heading{Live comparison}{Maya's album}
+\heading{Other experiments}{What else we tried}
+\vspace{2mm}
+\begin{itemize}
+  \setlength{\itemsep}{3.5mm}
+  \item \textbf{Face-score sensitivity.} We varied lighting, simulated pose and perspective, resolution, blur, JPEG compression, and occlusion. The same portrait's score could drop by up to 0.30 under the tested changes.
+  \item \textbf{Reusing the portrait.} We gave FLUX.2 Maya's portrait again during the second pass. In a January replay, her face score rose from 0.155 to 0.250.
+  \item \textbf{Checking face matches.} We tracked faces using the first-pass photo and compared two scoring models, ArcFace and AdaFace.
+  \item \textbf{Protecting details during repair.} We used a hand mask to preserve Maya's fingers when opening her sketchbook.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]
+\heading{Maya's album}{Closing takeaways}
 \photolabel{\jan}{January}{Studio}\hfill
 \photolabel{\feb}{February}{Apartment dinner}\hfill
 \photolabel{\may}{May}{Riverside}\hfill
 \photolabel{\august}{August}{Birthday picnic}\hfill
 \photolabel{\october}{October}{Kitchen}\par
 \vspace{3.4mm}
-\href{http://127.0.0.1:5812/repair.html\#october}{\textbf{Open October's kitchen} $\rightarrow$}\quad
-\href{http://127.0.0.1:5812/repair.html\#january}{January's sketchbook}\quad
-\href{http://127.0.0.1:5812/\#album}{Full album}\par\vspace{1.3mm}
-\small Watch the glass beside Jonah's bowl as we switch between the two repairs.\par
-\vfill\fineRule\vspace{1mm}
-\small\subhead{Next test}\quad On new albums, ask independent viewers whether the requested detail was fixed and whether the edit looks natural.
+\begin{itemize}
+  \setlength{\itemsep}{2mm}
+  \item Automated scores capture different aspects of consistency. Human review is still likely the best way to judge an album as a whole.
+  \item With more budget, we'd compare FLUX.2 and Nano Banana 2 on full albums.
+\end{itemize}
 \end{frame}
 \end{document}
