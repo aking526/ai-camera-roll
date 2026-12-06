@@ -27,6 +27,7 @@ class RepairRegion:
 
     box: Box
     feather: int = 12
+    protection_mask: Image.Image | None = None  # Source-sized grayscale. White keeps the original.
 
     def validate(self, size: tuple[int, int]) -> None:
         left, top, right, bottom = self.box
@@ -37,6 +38,10 @@ class RepairRegion:
             raise ValueError("The repair region must lie inside the source image.")
         if not 0 <= self.feather <= (min(right - left, bottom - top) - 1) // 2:
             raise ValueError("Feather must be nonnegative and less than half the shorter edge.")
+        if self.protection_mask is not None and (
+            self.protection_mask.mode != "L" or self.protection_mask.size != size
+        ):
+            raise ValueError("The protection mask must be grayscale and match the source dimensions.")
 
     def context_box(self, size: tuple[int, int]) -> Box:
         self.validate(size)
@@ -99,6 +104,9 @@ def composite_candidate(
             (inset, inset, patch.width - 1 - inset, patch.height - 1 - inset),
             fill=round(255 * (inset + 1) / (region.feather + 1)),
         )
+    if region.protection_mask is not None:
+        editable = ImageOps.invert(region.protection_mask.crop(region.box))
+        mask = ImageChops.multiply(mask, editable)
     output = source.convert("RGB")
     output.paste(patch, (left, top), mask)
     return output

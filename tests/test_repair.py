@@ -72,3 +72,25 @@ def test_wrong_provider_aspect_ratio_cannot_be_pasted():
     with pytest.raises(ImageResponseError, match="square"):
         repair_photo(Image.new("RGB", (200, 100)), region=RepairRegion((1, 1, 40, 40)),
                      prompt="Black cap", image_model=SolidEdit((100, 120)))
+
+
+def test_fully_and_partly_protected_pixels_in_a_repair():
+    source = Image.new("RGB", (20, 20), "black")
+    protection = Image.new("L", source.size, 0)
+    protection.putpixel((8, 8), 255)
+    protection.putpixel((8, 9), 128)
+    region = RepairRegion((5, 5, 15, 15), feather=0, protection_mask=protection)
+    result = repair_photo(source, region=region, prompt="Change the drawing.", image_model=SolidEdit())
+    assert result.image.getpixel((8, 8)) == (0, 0, 0)
+    assert result.image.getpixel((8, 9)) == (5, 55, 90)
+    assert result.image.getpixel((9, 8)) == (10, 110, 180)
+    assert result.image.getpixel((4, 8)) == (0, 0, 0)
+
+
+@pytest.mark.parametrize("mask", [Image.new("L", (19, 20)), Image.new("RGB", (20, 20))])
+def test_invalid_protection_mask_fails_before_generation(mask):
+    model = SolidEdit()
+    with pytest.raises(ValueError, match="protection mask"):
+        repair_photo(Image.new("RGB", (20, 20)), region=RepairRegion((0, 0, 20, 20), 0, mask),
+                     prompt="Open the book.", image_model=model)
+    assert model.inputs is None

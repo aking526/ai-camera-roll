@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from PIL import Image
+
 from ai_camera_roll.openrouter_images import OpenRouterImageModel
 from ai_camera_roll.repair import RepairRegion, encode_png, measure_change, read_rgb, repair_photo
 
@@ -14,13 +16,18 @@ def main() -> None:
     parser.add_argument("output", type=Path, help="New PNG file.")
     parser.add_argument("--box", nargs=4, type=int, required=True, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"))
     parser.add_argument("--feather", type=int, default=12)
+    parser.add_argument("--protect-mask", type=Path, help="Source-sized grayscale image. White preserves the original.")
     parser.add_argument("--prompt", required=True, help="Describe the target in the context crop.")
     parser.add_argument("--reference", type=Path, action="append", default=[])
     args = parser.parse_args()
     if args.output.suffix.lower() != ".png" or args.output.exists():
         parser.error("Choose a new .png output.")
     source = read_rgb(args.source.read_bytes())
-    region = RepairRegion(tuple(args.box), args.feather)
+    protection = None
+    if args.protect_mask:
+        with Image.open(args.protect_mask) as mask:
+            protection = mask.convert("L")
+    region = RepairRegion(tuple(args.box), args.feather, protection)
     region.validate(source.size)
     result = repair_photo(
         source, region=region, prompt=args.prompt, image_model=OpenRouterImageModel(),
