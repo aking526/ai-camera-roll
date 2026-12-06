@@ -1,0 +1,146 @@
+{
+  "model": "google/gemini-3.1-flash-image-preview",
+  "cases": [
+    {
+      "id": "january",
+      "label": "January / The studio",
+      "title": "Open the sketchbook",
+      "detail": "The story calls for an open sketchbook with a pencil drawing of a rowhouse cornice. The saved photo shows a closed book.",
+      "source": "000_year_1_month_01.png",
+      "reference": "002_object_sketchbook_input.png",
+      "box": [
+        122,
+        696,
+        650,
+        1014
+      ],
+      "feather": 16,
+      "instruction": "Open the closed black hardcover sketchbook resting on the workbench immediately below the woman's fingers, in the lower left of the photograph. Show cream paper with a rough graphite drawing of a Philadelphia rowhouse cornice and a few construction lines. Keep the book in the same place and footprint on the desk, and retain its black hardcover binding. Preserve her fingers at the far edge of the book, the workbench perspective, scattered tools and surrounding objects. The second image shows the original cover and material. Do not add books or legible writing.",
+      "full_frame_prompt": "Edit the first supplied photograph. Keep its exact camera view, framing, light, and geometry. Open the closed black hardcover sketchbook resting on the workbench immediately below the woman's fingers, in the lower left of the photograph. Show cream paper with a rough graphite drawing of a Philadelphia rowhouse cornice and a few construction lines. Keep the book in the same place and footprint on the desk, and retain its black hardcover binding. Preserve her fingers at the far edge of the book, the workbench perspective, scattered tools and surrounding objects. The second image shows the original cover and material. Do not add books or legible writing.",
+      "local_prompt": "Edit the first supplied photograph. Keep its exact camera view, framing, light, and geometry. The first image is a context crop. Keep the crop boundaries and scale fixed. Open the closed black hardcover sketchbook resting on the workbench immediately below the woman's fingers, in the lower left of the photograph. Show cream paper with a rough graphite drawing of a Philadelphia rowhouse cornice and a few construction lines. Keep the book in the same place and footprint on the desk, and retain its black hardcover binding. Preserve her fingers at the far edge of the book, the workbench perspective, scattered tools and surrounding objects. The second image shows the original cover and material. Do not add books or legible writing.",
+      "context_box": [
+        16,
+        285,
+        755,
+        1024
+      ],
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "source": "6aabcfee397eaeeb2bd0c4f73798bf7bd0e22803f522ade8d801d49102feae06",
+        "reference": "f59a8a60fadb519f5a2bdf779ea1d18752f7c5ac52023a008617f433ec439d59",
+        "locked": "1193475353b888616dcbc3c136f239052e89a9ea299901bac1dbe3eb06bcc4c9",
+        "full-frame": "5d9e2698ea78964ec8b25d8f3504f11e857706b731f2902d31d80f4cb03c6aa5",
+        "local-candidate": "bf76a30669c5f95a9f81089023d4f5e548313a6afd3e1da404e73a71fb2d05c1"
+      },
+      "locked": {
+        "inside_changed": 163696,
+        "outside_changed": 0,
+        "outside_pixels": 880672,
+        "outside_changed_by_at_least_24": 0
+      },
+      "full_frame": {
+        "inside_changed": 167271,
+        "outside_changed": 863975,
+        "outside_pixels": 880672,
+        "outside_changed_by_at_least_24": 10911
+      }
+    },
+    {
+      "id": "may",
+      "label": "May / By the river",
+      "title": "Put the grease mark on Maya’s cap",
+      "detail": "Maya smeared bike grease on the brim in March. The brim in the saved riverside photo looks clean.",
+      "source": "002_year_1_month_05.png",
+      "reference": "000_object_green_cap_input.png",
+      "box": [
+        242,
+        297,
+        409,
+        353
+      ],
+      "feather": 6,
+      "instruction": "Add one small but clearly visible irregular charcoal-black bicycle-chain grease smear to the upper surface of the olive cap's brim, about halfway between the crown and the tip, toward the observer-facing side. It should be roughly the size of a thumbprint and slightly feathered into the existing weave like rubbed-in grease. Keep the brim silhouette, the woman's glasses and face, the cap color and the background in their existing positions. The second image establishes the faded olive cap, not an image to reproduce. Do not repaint the cap or change its shape.",
+      "full_frame_prompt": "Edit the first supplied photograph. Keep its exact camera view, framing, light, and geometry. Add one small but clearly visible irregular charcoal-black bicycle-chain grease smear to the upper surface of the olive cap's brim, about halfway between the crown and the tip, toward the observer-facing side. It should be roughly the size of a thumbprint and slightly feathered into the existing weave like rubbed-in grease. Keep the brim silhouette, the woman's glasses and face, the cap color and the background in their existing positions. The second image establishes the faded olive cap, not an image to reproduce. Do not repaint the cap or change its shape.",
+      "local_prompt": "Edit the first supplied photograph. Keep its exact camera view, framing, light, and geometry. The first image is a context crop. Keep the crop boundaries and scale fixed. Add one small but clearly visible irregular charcoal-black bicycle-chain grease smear to the upper surface of the olive cap's brim, about halfway between the crown and the tip, toward the observer-facing side. It should be roughly the size of a thumbprint and slightly feathered into the existing weave like rubbed-in grease. Keep the brim silhouette, the woman's glasses and face, the cap color and the background in their existing positions. The second image establishes the faded olive cap, not an image to reproduce. Do not repaint the cap or change its shape.",
+      "context_box": [
+        197,
+        197,
+        453,
+        453
+      ],
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "source": "6924aff52154ca1ea44b79478d48b915e09a269f2226c8d8032d5fbc2db2c3f4",
+        "reference": "271369902b15d6469f6246842583007cbefb2a2707894450712d9c46f56b3592",
+        "locked": "197304f9118c7245ed5444a75812b73b0fd35ca48ee4a7485ae81c3ab6e36aa1",
+        "full-frame": "7ba409bda78ae1c48e8ab58ffc68ec4ba623f415dbb717978b245c1de4cd7c13",
+        "local-candidate": "d1492b644c39be68c8c036d07965473979e9d8d37fcbcda533a59a7593b6512d"
+      },
+      "locked": {
+        "inside_changed": 8976,
+        "outside_changed": 0,
+        "outside_pixels": 1039224,
+        "outside_changed_by_at_least_24": 0
+      },
+      "full_frame": {
+        "inside_changed": 9303,
+        "outside_changed": 1008892,
+        "outside_pixels": 1039224,
+        "outside_changed_by_at_least_24": 90677
+      }
+    },
+    {
+      "id": "october",
+      "label": "October / Chili night",
+      "title": "Put the blue mug on the sill",
+      "detail": "Maya’s chipped blue mug belongs on the windowsill. The saved sill has no blue mug.",
+      "source": "004_year_1_month_10.png",
+      "reference": "004_object_blue_mug_input.png",
+      "box": [
+        695,
+        287,
+        944,
+        431
+      ],
+      "feather": 10,
+      "instruction": "Place exactly one small deep cobalt-blue glazed ceramic mug on the right half of the white wooden windowsill, about midway between the middle and right end of the visible sill. Use the blue mug in the second image as the design reference, with a right-side handle and a small light chip at the rim. The mug should be about one-sixth of the window's width, standing on the sill in the scene's original perspective. Leave the small existing light object on the left side of the sill in place. Preserve the window, sill and reflections, and match the warm interior light. Do not add anything else.",
+      "full_frame_prompt": "Edit the first supplied photograph. Keep its exact camera view, framing, light, and geometry. Place exactly one small deep cobalt-blue glazed ceramic mug on the right half of the white wooden windowsill, about midway between the middle and right end of the visible sill. Use the blue mug in the second image as the design reference, with a right-side handle and a small light chip at the rim. The mug should be about one-sixth of the window's width, standing on the sill in the scene's original perspective. Leave the small existing light object on the left side of the sill in place. Preserve the window, sill and reflections, and match the warm interior light. Do not add anything else.",
+      "local_prompt": "Edit the first supplied photograph. Keep its exact camera view, framing, light, and geometry. The first image is a context crop. Keep the crop boundaries and scale fixed. Place exactly one small deep cobalt-blue glazed ceramic mug on the right half of the white wooden windowsill, about midway between the middle and right end of the visible sill. Use the blue mug in the second image as the design reference, with a right-side handle and a small light chip at the rim. The mug should be about one-sixth of the window's width, standing on the sill in the scene's original perspective. Leave the small existing light object on the left side of the sill in place. Preserve the window, sill and reflections, and match the warm interior light. Do not add anything else.",
+      "context_box": [
+        645,
+        184,
+        994,
+        533
+      ],
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": {
+        "source": "428c45b127fd9ac63df93d7e9e43df5e08bfc9947806cb66229c99255be0b562",
+        "reference": "e527f773b20f002af9b27b76157149ff931080624e74ee68db1f14ba5e322f87",
+        "locked": "1b6063f89d8e6ff57aaf3d034d5bb3a412ac014d9aa60b41fd8b908a1568a94e",
+        "full-frame": "79065ceec6256a76fb5f19e0f76ba4eb207bad4594bb3822cef674c3d0e26853",
+        "local-candidate": "1af8b45a0091e7bf9ffcd3d54a48cfa67f3c7144f5e7de53fa29d2c5011e5009"
+      },
+      "locked": {
+        "inside_changed": 34371,
+        "outside_changed": 0,
+        "outside_pixels": 1012720,
+        "outside_changed_by_at_least_24": 0
+      },
+      "full_frame": {
+        "inside_changed": 35692,
+        "outside_changed": 1001615,
+        "outside_pixels": 1012720,
+        "outside_changed_by_at_least_24": 12429
+      }
+    }
+  ]
+}

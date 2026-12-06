@@ -39,6 +39,14 @@ The committed bundle contains saved model results and explicitly labeled
 assistant observations. It contains no reviewer submissions. A fresh checkout
 must create its own rating round; actual local reviews are never prefilled.
 
+## Photo repair comparison
+
+From Maya’s home screen, open **Compare photo repairs**. October shows the
+same original photo with two edits. Drag the divider, switch the edit type, and
+turn on **Highlight changes**. The marked rectangle and recorded pixel counts
+make the edit boundary visible. January and May are also available, and you can
+download either saved edit. The comparison makes no generation requests.
+
 ## Optional generation
 
 The **New story** flow calls the existing Python pipeline. Story creation and

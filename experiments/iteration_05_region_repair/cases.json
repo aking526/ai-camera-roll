@@ -1,0 +1,35 @@
+[
+  {
+    "id": "january",
+    "label": "January / The studio",
+    "title": "Open the sketchbook",
+    "detail": "The story calls for an open sketchbook with a pencil drawing of a rowhouse cornice. The saved photo shows a closed book.",
+    "source": "000_year_1_month_01.png",
+    "reference": "002_object_sketchbook_input.png",
+    "box": [122, 696, 650, 1014],
+    "feather": 16,
+    "instruction": "Open the closed black hardcover sketchbook resting on the workbench immediately below the woman's fingers, in the lower left of the photograph. Show cream paper with a rough graphite drawing of a Philadelphia rowhouse cornice and a few construction lines. Keep the book in the same place and footprint on the desk, and retain its black hardcover binding. Preserve her fingers at the far edge of the book, the workbench perspective, scattered tools and surrounding objects. The second image shows the original cover and material. Do not add books or legible writing."
+  },
+  {
+    "id": "may",
+    "label": "May / By the river",
+    "title": "Put the grease mark on Maya’s cap",
+    "detail": "Maya smeared bike grease on the brim in March. The brim in the saved riverside photo looks clean.",
+    "source": "002_year_1_month_05.png",
+    "reference": "000_object_green_cap_input.png",
+    "box": [242, 297, 409, 353],
+    "feather": 6,
+    "instruction": "Add one small but clearly visible irregular charcoal-black bicycle-chain grease smear to the upper surface of the olive cap's brim, about halfway between the crown and the tip, toward the observer-facing side. It should be roughly the size of a thumbprint and slightly feathered into the existing weave like rubbed-in grease. Keep the brim silhouette, the woman's glasses and face, the cap color and the background in their existing positions. The second image establishes the faded olive cap, not an image to reproduce. Do not repaint the cap or change its shape."
+  },
+  {
+    "id": "october",
+    "label": "October / Chili night",
+    "title": "Put the blue mug on the sill",
+    "detail": "Maya’s chipped blue mug belongs on the windowsill. The saved sill has no blue mug.",
+    "source": "004_year_1_month_10.png",
+    "reference": "004_object_blue_mug_input.png",
+    "box": [695, 287, 944, 431],
+    "feather": 10,
+    "instruction": "Place exactly one small deep cobalt-blue glazed ceramic mug on the right half of the white wooden windowsill, about midway between the middle and right end of the visible sill. Use the blue mug in the second image as the design reference, with a right-side handle and a small light chip at the rim. The mug should be about one-sixth of the window's width, standing on the sill in the scene's original perspective. Leave the small existing light object on the left side of the sill in place. Preserve the window, sill and reflections, and match the warm interior light. Do not add anything else."
+  }
+]

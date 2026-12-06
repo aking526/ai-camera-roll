@@ -50,7 +50,7 @@
     document.querySelector('.hero-intro').textContent = albumId === 'maya' ? 'Meet Maya. Architecture student, weekend cyclist, keeper of a chipped blue mug. A year in Philadelphia, through the photos she might keep.' : data.story.seed.length > 220 ? data.story.seed.slice(0, 217) + '…' : data.story.seed;
     document.querySelector('.hero-actions .primary').innerHTML = `Open ${esc(firstName)}’s camera roll <span aria-hidden="true">↓</span>`;
     document.querySelector('.hero-actions .text-button').innerHTML = 'Read the story <span aria-hidden="true">↗</span>';
-    document.querySelector('.hero-caption').innerHTML = `<span class="tiny-rule"></span>${albumId === 'maya' ? 'The original saved example from our visual consistency project.' : data.run?.status === 'completed' ? 'A new life, saved to your collection.' : 'The story is saved. Open the creation panel to check photo progress.'}`;
+    document.querySelector('.hero-caption').innerHTML = `<span class="tiny-rule"></span>${albumId === 'maya' ? '<a class="text-button" href="repair.html">Compare photo repairs ↗</a>' : data.run?.status === 'completed' ? 'A new life, saved to your collection.' : 'The story is saved. Open the creation panel to check photo progress.'}`;
     document.getElementById('album-title').innerHTML = `${esc(firstName)}'s camera roll<span class="accent">.</span>`;
     document.querySelector('.section-heading .eyebrow').textContent = albumId === 'maya' ? 'Philadelphia · Year 1' : 'A fictional life · Year 1';
     document.querySelector('.section-heading .muted').textContent = 'Open a photo for its story and generation passes. Use the tabs above to explore the pipeline or rate the photos.';

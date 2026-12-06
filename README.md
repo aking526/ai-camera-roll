@@ -32,6 +32,28 @@ Local credentials, generated runs, reviewer records, and pretrained weights are
 excluded from this repository. See the demo guide for limitations and AI-use
 attribution.
 
+## Region-locked photo repair
+
+Start the demo server and choose **Compare photo repairs** on Maya’s album, or
+open [the October comparison](http://127.0.0.1:5812/repair.html#october). Drag the
+divider to compare the original with either edit. Toggle the repair rectangle
+or the pixel differences. The [three saved cases and prompts](experiments/iteration_05_region_repair/README.md)
+run locally without credentials. The [demo deck](demo_deck/ai-camera-roll-demo.pdf)
+uses the same images and includes a live walkthrough.
+
+To repair another photo, set `OPENROUTER_API_KEY` in your environment or local
+`.env` and provide a box in source pixels. The right and bottom edges are
+exclusive. The output is a new lossless PNG. The compositor preserves the
+original RGB values outside the box.
+
+```bash
+uv run python examples/repair_photo.py \
+  output/images/photos/004_year_1_month_10.png october-repair.png \
+  --box 695 287 944 431 --feather 10 \
+  --reference output/images/references/objects/004_object_blue_mug_input.png \
+  --prompt "Keep the crop framing. Place one small cobalt mug on the right half of the windowsill."
+```
+
 ## Documented pipeline iteration
 
 [Iteration 01: portrait retention](experiments/iteration_01_portrait_retention_2026-11-04/README.md)
