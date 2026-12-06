@@ -24,7 +24,8 @@ LOCAL_CONTEXT = "The first image is a context crop. Keep the crop boundaries and
 def run_case(case: dict, root: Path, model: OpenRouterImageModel | None) -> dict:
     key = case["id"]
     target = root / key
-    target.mkdir(exist_ok=True)
+    if model is not None:
+        target.mkdir(exist_ok=True)
     source_bytes = (IMAGE_ROOT / "photos" / case["source"]).read_bytes()
     reference = (IMAGE_ROOT / "references/objects" / case["reference"]).read_bytes()
     source = read_rgb(source_bytes)
@@ -75,16 +76,28 @@ def run_case(case: dict, root: Path, model: OpenRouterImageModel | None) -> dict
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEMO_ROOT / "repair-study")
-    parser.add_argument("--measure-only", action="store_true", help="Recompute metrics without generation.")
+    parser.add_argument("--measure-only", action="store_true", help="Use saved images only. Compute the manifest if it is missing.")
+    parser.add_argument("--check", action="store_true", help="Require a recorded manifest and verify it without changing any files.")
     args = parser.parse_args()
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
-    args.output.mkdir(parents=True, exist_ok=True)
-    model = None if args.measure_only else OpenRouterImageModel()
+    evidence_path = args.output / "evidence.json"
+    archived = evidence_path.is_file()
+    if args.check and not archived:
+        parser.error(f"No recorded evidence found at {evidence_path}.")
+    model = None
+    if not args.measure_only and not archived:
+        args.output.mkdir(parents=True, exist_ok=True)
+        model = OpenRouterImageModel()
     with ThreadPoolExecutor(max_workers=len(cases)) as pool:
         tasks = [pool.submit(run_case, case, args.output, model) for case in cases]
         results = [task.result() for task in tasks]
     data = {"model": OpenRouterImageModel.model, "cases": results}
-    (args.output / "evidence.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    if archived:
+        if json.loads(evidence_path.read_text(encoding="utf-8")) != json.loads(manifest):
+            raise ValueError("Replay differs from the recorded experiment. Check the inputs, prompts, hashes, and pixel counts.")
+    else:
+        evidence_path.write_text(manifest, encoding="utf-8")
     print(json.dumps([{"id": case["id"], "locked": case["locked"], "full_frame": case["full_frame"]} for case in results]))
 
 

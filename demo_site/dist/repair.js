@@ -46,6 +46,7 @@
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', data.cases[index] === current));
     get('repair-title').textContent = current.title;
     get('repair-detail').textContent = current.detail;
+    get('repair-fingers').hidden = current.id !== 'january';
     const reference = get('repair-reference');
     reference.src = imageRoot + '/references/objects/' + current.reference;
     reference.alt = 'Canonical object reference for ' + current.title.toLowerCase();
@@ -62,10 +63,10 @@
     const selected = radio.find(input => input.checked).value;
     const filename = selected === 'locked' ? 'locked.png' : 'full-frame.png';
     const count = current[selected];
-    get('repair-count').textContent = count.outside_changed.toLocaleString();
-    get('repair-stat-label').textContent = 'of ' + count.outside_pixels.toLocaleString() + ' pixels changed outside the marked area';
-    get('repair-stat-detail').textContent = count.outside_changed_by_at_least_24.toLocaleString()
-      + ' changed by at least 24 levels in one RGB channel.';
+    get('repair-count').textContent = count.outside_changed_by_at_least_24.toLocaleString();
+    get('repair-stat-label').textContent = 'pixels outside the box changed by 24 or more levels in a color channel.';
+    get('repair-stat-detail').textContent = 'Counting even a one-level change: ' + count.outside_changed.toLocaleString()
+      + ' of ' + count.outside_pixels.toLocaleString() + ' outside pixels.';
     get('repair-right-label').textContent = labels[selected];
     get('repair-prompt').textContent = current[selected === 'locked' ? 'local_prompt' : 'full_frame_prompt'];
     get('repair-model').textContent = 'OpenRouter image model: ' + data.model;
@@ -110,7 +111,7 @@
         Math.abs(before[index + 1] - after[index + 1]),
         Math.abs(before[index + 2] - after[index + 2]),
       );
-      if (strength) {
+      if (strength >= 24) {
         highlights.data[index] = 255;
         highlights.data[index + 1] = 191;
         highlights.data[index + 2] = 45;

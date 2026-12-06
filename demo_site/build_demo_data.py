@@ -94,6 +94,11 @@ def build():
 
     image_hashes = copy_images(image_root, image_paths, DIST / "assets/images")
     evaluation_hashes = copy_images(PREP / "results", evaluation_paths, DIST / "assets/evaluation")
+    comparison = PROJECT / "experiments/iteration_06_finger_protection/january-comparison.png"
+    published_comparison = DIST / "repair-study/january/finger-comparison.png"
+    published_comparison.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(comparison, published_comparison)
+    assert digest(comparison) == digest(published_comparison)
     templates = {name: (PROJECT / "src/ai_camera_roll/prompts" / f"{name}.md").read_text()
                  for name in ("story", "photos", "image_scene", "image_character", "image_object")}
     commit = subprocess.check_output(["git", "-C", str(PROJECT), "rev-parse", "HEAD"], text=True).strip()

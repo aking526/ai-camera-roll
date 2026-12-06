@@ -27,6 +27,8 @@
 .repair-stat span { font-size: .86rem; }
 .repair-reference { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 20px 0 12px; }
 .repair-reference img { width: 72px; height: 72px; border: 1px solid #d5d2c7; object-fit: contain; background: white; }
+.repair-inspection .repair-followup { margin: 0 0 16px; font-size: .9rem; }
+.repair-followup a { display: block; text-decoration: underline; }
 .repair-method { border-top: 1px solid #c4c2b5; padding-top: 12px; font-size: .83rem; line-height: 1.45; overflow-wrap: anywhere; }
 .repair-method summary { cursor: pointer; font-weight: 700; }
 .repair-method p { margin-top: 10px; }

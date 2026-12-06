@@ -1,5 +1,6 @@
 """Replay the January book repair with the original hands protected. No model calls."""
 
+import argparse
 import json
 from hashlib import sha256
 from pathlib import Path
@@ -22,6 +23,9 @@ def difference(first, second):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify the saved PNG and scores without overwriting them.")
+    args = parser.parse_args()
     evidence = json.loads((STUDY / "evidence.json").read_text())
     case = next(c for c in evidence["cases"] if c["id"] == "january")
     paths = {
@@ -44,10 +48,18 @@ def main():
         mask = mask_file.copy()
     protected = composite_candidate(source, candidate=candidate,
                                     region=RepairRegion(region.box, region.feather, mask))
-    image_bytes = encode_png(protected)
+    image_path = HERE / "finger-protected.png"
+    if args.check:
+        image_bytes = image_path.read_bytes()
+        saved = read_rgb(image_bytes)
+        if saved.size != protected.size or saved.tobytes() != protected.tobytes():
+            raise ValueError("Saved protected image differs from the offline replay.")
+    else:
+        image_bytes = encode_png(protected)
     box_mask = Image.new("L", source.size)
     box_mask.paste(255, region.box)
     hard_mask = ImageChops.multiply(box_mask, mask.point(lambda v: 255 if v == 255 else 0))
+    blended_edge = ImageChops.multiply(box_mask, mask.point(lambda v: 255 if 0 < v < 255 else 0))
     if hard_mask.crop(FINGER_CHECK).getextrema() != (255, 255) or mask.crop(DRAWING).getbbox():
         raise ValueError("Evaluation regions do not match the traced hands and book interior.")
 
@@ -55,10 +67,12 @@ def main():
     for name, image in (("rectangle", baseline), ("finger_protected", protected)):
         change = difference(source, image)
         hand = change.histogram(mask=hard_mask)
+        edge = change.histogram(mask=blended_edge)
         drawing = change.crop(DRAWING).histogram()
         scores[name] = {
             "hand_pixels": sum(hand), "hand_changed_any": sum(hand[1:]),
             "hand_changed_24": sum(hand[THRESHOLD:]),
+            "blended_edge_pixels": sum(edge), "blended_edge_changed_24": sum(edge[THRESHOLD:]),
             "fixed_finger_patch_changed_24": sum(change.crop(FINGER_CHECK).histogram()[THRESHOLD:]),
             "drawing_pixels": sum(drawing), "drawing_changed_from_source_24": sum(drawing[THRESHOLD:]),
             "drawing_exact_match_to_previous_edit": difference(baseline, image).crop(DRAWING).histogram()[0],
@@ -80,8 +94,14 @@ def main():
                    "finger-protected": sha256(image_bytes).hexdigest()},
         "scores": scores,
     }
-    (HERE / "finger-protected.png").write_bytes(image_bytes)
-    (HERE / "results.json").write_text(json.dumps(result, indent=2) + "\n")
+    result_path = HERE / "results.json"
+    serialized = json.dumps(result, indent=2) + "\n"
+    if args.check:
+        if json.loads(result_path.read_text()) != json.loads(serialized):
+            raise ValueError("Recorded January evidence differs from this replay.")
+    else:
+        image_path.write_bytes(image_bytes)
+        result_path.write_text(serialized)
     print(json.dumps(scores, indent=2))
 
 

@@ -28,7 +28,7 @@
           <div class="repair-photo" id="repair-frame">
             <img id="repair-original" alt="">
             <img id="repair-edited" alt="">
-            <canvas id="repair-diff" role="img" aria-label="Pixel differences highlighted in amber" hidden></canvas>
+            <canvas id="repair-diff" role="img" aria-label="Changes of 24 or more levels in a color channel highlighted in amber" hidden></canvas>
             <div id="repair-box" aria-hidden="true"></div>
             <div class="repair-divider" aria-hidden="true"><span>↔</span></div>
           </div>
@@ -48,7 +48,7 @@
           </fieldset>
           <div class="repair-toggles">
             <label><input type="checkbox" id="repair-show-box" checked> Show repair area</label>
-            <label><input type="checkbox" id="repair-show-diff"> Highlight changes</label>
+            <label><input type="checkbox" id="repair-show-diff"> Highlight larger changes</label>
           </div>
           <div class="repair-stat" aria-live="polite">
             <strong id="repair-count"></strong>
@@ -59,6 +59,7 @@
             <img id="repair-reference" alt="">
             <a class="text-button" id="repair-download" download>Download edit ↓</a>
           </div>
+          <p id="repair-fingers" class="repair-followup" hidden>The box still allowed the model to redraw Maya’s fingertips. <a class="text-button" href="repair-study/january/finger-comparison.png">Open the fingertip comparison ↗</a></p>
           <details class="repair-method">
             <summary>Inputs and method</summary>
             <p id="repair-model"></p>

@@ -1,6 +1,6 @@
 # Iteration 05 · Region-locked photo repair
 
-The earlier portrait-retention trial tried to protect Maya by passing her portrait back into the editor. In October the edit changed the wrong person. This iteration changes the unit of work. The model can see the neighborhood of a defect, and the compositor can write only inside a user-selected box.
+The earlier portrait-retention trial supplied Maya’s portrait during a whole-photo edit. In October the face matcher assigned Maya’s score to the person in the center, although Maya was cooking on the left. Here we test a different question. Can we fix a story detail without disturbing the rest of the photograph? The model sees the neighborhood of a defect, and the compositor can write only inside a user-selected box.
 
 ## Three paired edits
 
@@ -18,10 +18,10 @@ All three locked PNGs also have **zero** outside-box differences with an exact R
 
 - [Open the comparison](http://127.0.0.1:5812/repair.html#october) after starting the local demo server.
 - [Saved evidence](../../demo_site/dist/repair-study/evidence.json) records model, exact prompts, reference files, repair rectangles, context crops, file hashes and decoded pixel counts. Each case directory contains the full-frame edit, the raw local candidate and the locked composite.
-- Recompute the evidence and replay the compositor from the saved local candidates. This makes no API calls.
+- Replay the compositor and compare the recomputed prompts, hashes and counts with the saved evidence. Verification leaves the archived files intact and makes no API calls.
 
   ```bash
-  uv run python experiments/iteration_05_region_repair/run.py --measure-only
+  uv run python experiments/iteration_05_region_repair/run.py --check
   ```
 
 - To run a new sample, pass a fresh directory with `--output` and set `OPENROUTER_API_KEY` locally. This makes six image requests. New samples can differ.

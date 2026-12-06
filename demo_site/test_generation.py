@@ -22,6 +22,13 @@ RESPONSES = [STORY, ROLL, {"prompt": "Ada portrait"}, {"prompt": "Blue bicycle"}
 SETTINGS = {"OPENCODE_GO_API_KEY": "fake-text-secret", "CLOUDFLARE_API_TOKEN": "fake-image-secret", "CLOUDFLARE_ACCOUNT_ID": "fake-account", "OPENCODE_GO_MODEL": "fake-text", "CLOUDFLARE_IMAGE_MODEL": "fake-image"}
 
 
+def test_fingertip_comparison_matches_saved_experiment():
+    site = Path(__file__).resolve().parent
+    figure = site.parent / "experiments/iteration_06_finger_protection/january-comparison.png"
+    published = site / "dist/repair-study/january/finger-comparison.png"
+    assert published.read_bytes() == figure.read_bytes()
+
+
 class FakeLLM:
     model = "fake-text"
     def __init__(self, responses=RESPONSES):

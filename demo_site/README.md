@@ -43,9 +43,11 @@ must create its own rating round; actual local reviews are never prefilled.
 
 From Maya’s home screen, open **Compare photo repairs**. October shows the
 same original photo with two edits. Drag the divider, switch the edit type, and
-turn on **Highlight changes**. The marked rectangle and recorded pixel counts
-make the edit boundary visible. January and May are also available, and you can
-download either saved edit. The comparison makes no generation requests.
+turn on **Highlight larger changes**. Amber highlights use the same 24-level
+color-change cutoff as the headline count. The count covers the area outside
+the box. Select January and open **Open the fingertip comparison** to see the
+original, rectangular repair, and finger-protected result side by side. May is
+also available. These comparisons use saved images and make no generation requests.
 
 ## Optional generation
 

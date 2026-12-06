@@ -50,19 +50,23 @@ def main():
     label(64, 611, "Fingertip detail", 25, True, muted)
     draw.line((64, 891, 1856, 891), fill="#aab7ae", width=2)
 
+    def marked_change(record):
+        changed = record["hand_changed_24"] + record["blended_edge_changed_24"]
+        return changed / (record["hand_pixels"] + record["blended_edge_pixels"])
+
     metrics = [
         (f"{before['fixed_finger_patch_changed_24'] / 400:.0%} → {after['fixed_finger_patch_changed_24'] / 400:.0%}",
-         "Changed in the 400-pixel finger patch"),
-        (f"{before['hand_changed_24'] / before['hand_pixels']:.1%} → {after['hand_changed_24'] / after['hand_pixels']:.0%}",
-         f"Changed across {before['hand_pixels']:,} traced hand pixels"),
+         "Changed in the flagged 400-pixel patch"),
+        (f"{marked_change(before):.1%} → {marked_change(after):.1%}",
+         "Changed across the hands, including the edge"),
         (f"{after['drawing_exact_match_to_previous_edit'] / after['drawing_pixels']:.0%}",
-         f"Of {after['drawing_pixels']:,} drawing pixels kept exactly"),
+         f"Drawing pixels kept from the prior edit ({after['drawing_pixels']:,})"),
     ]
     for index, (value, caption) in enumerate(metrics):
         x = 64 + index * 604
         label(x, 914, value, 54, True, green)
         label(x, 977, caption, 27, color=ink)
-    label(64, 1030, "Finger and hand changes use a difference of 24+ in any RGB channel versus the original. The drawing is compared with the rectangular repair.",
+    label(64, 1030, f"Changes use 24+ levels in any RGB channel versus the original. The interior has {before['hand_pixels']:,} pixels. Along the blended edge, {after['blended_edge_changed_24']} of {after['blended_edge_pixels']} still changed.",
           22, color=muted)
     canvas.save(HERE / "january-comparison.png")
 
