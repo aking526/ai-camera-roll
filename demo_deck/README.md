@@ -29,7 +29,7 @@ The [local demo](../demo_site/README.md#run) shows the saved photo comparisons.
 
 ## Evidence for questions
 
-- The January face scores compare each pass with the same portrait. Pose and face selection can affect that score. In a separate comparison, mean object similarity was 0.3064 for the original second pass and 0.3045 when Maya’s portrait was reintroduced. The means cover the 10 of 11 requested object appearances detected in both outputs. [Midterm report](../midterm_report_draft_2.tex)
+- The January face scores compare each pass with the same portrait. Pose and face selection can affect that score. In a separate comparison, mean object similarity was 0.3064 for the original second pass and 0.3045 when Maya’s portrait was reintroduced. The means cover the 10 of 11 requested object appearances detected in both outputs. [Submitted midterm report](../output/pdf/midterm_project_report.pdf)
 - Each region-repair condition used one unseeded Gemini 3.1 Flash Image sample per scene. The crop condition also asked the model to maintain the framing. Exact off-target counts were 10,911, 90,677 and 12,429 at the 24-level threshold. Even under exact RGB comparison the region-locked outputs had zero differences outside the box. [Three-scene comparison](../experiments/iteration_05_region_repair/README.md)
 - The hand calculation covers 9,092 pixels inside the repair rectangle, including 744 partially protected edge pixels. The counts fell from 2,602 to 262 at the same threshold. Every remaining change was on the blended edge. The drawing comparison uses exact RGB equality against the earlier repair. [January measurements](../experiments/iteration_06_finger_protection/README.md)
 

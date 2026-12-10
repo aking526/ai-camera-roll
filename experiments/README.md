@@ -1,7 +1,17 @@
 # Evaluation iterations
 
-These folders preserve dated experiment results. New experiments belong in new
-folders; they should not overwrite earlier images or scores.
+The [final report](../output/pdf/final_project_report.pdf) covers the original
+five-photo baseline, the midterm experiments, and three subsequent repair studies.
+
+## Post-midterm experiments
+
+| Experiment | Comparison | Result |
+| --- | --- | --- |
+| [Region-locked repair](iteration_05_region_repair/README.md) | Whole-photo edit versus editing a cropped region in January, May, and October | The locked edits preserved every pixel outside the selected region in all three photos. |
+| [Hand protection](iteration_06_finger_protection/README.md) | The same January sketchbook edit, with and without a hand mask | Pixels changing by at least 24 levels in the finger patch fell from 244/400 to 0/400. All 8,400 pixels in the drawing patch matched the earlier repair. |
+| [Crop alignment](iteration_07_crop_alignment/README.md) | Direct placement versus translation alignment on three saved repairs | Both methods produced identical photos in all three cases. Alignment recovered the original repairs in all 24 deliberately shifted tests. |
+
+## Midterm experiments
 
 | Record | Question | Outcome |
 | --- | --- | --- |

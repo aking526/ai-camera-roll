@@ -1,9 +1,16 @@
 # AI Camera Roll
 
-A small Python library that turns a seed about a fictional person into a life
-story, then extracts a structured camera roll. Defaults: five years, ten photo
-ideas per year, and two LLM requests for the text stages. The text example saves
-readable YAML; a separate image pipeline generates references and scene images.
+A character description becomes a story and a series of photographs. In this CIS
+5810 project, we studied whether the same people and belongings stayed recognizable
+across Maya's five-photo album, and whether a local edit could fix a missing
+detail while preserving the rest of the photograph.
+
+## Project materials
+
+- [Final report (PDF)](output/pdf/final_project_report.pdf) · [LaTeX source](final_project_report.tex)
+- [Demo Day slides](demo_deck/ai-camera-roll-demo.pdf) · [44-second demo video](demo_deck/demo-backup.mp4)
+- [Experiments and results](experiments/README.md) · [Offline crop-alignment replay (ZIP)](output/crop-alignment-replay.zip)
+- [Submitted midterm report (PDF)](output/pdf/midterm_project_report.pdf)
 
 ## Story demo and consistency evaluation
 
@@ -54,7 +61,7 @@ uv run python examples/repair_photo.py \
   --prompt "Keep the crop framing. Place one small cobalt mug on the right half of the windowsill."
 ```
 
-## Documented pipeline iteration
+## Midterm experiments
 
 [Iteration 01: portrait retention](experiments/iteration_01_portrait_retention_2026-11-04/README.md)
 preserves the historical pilot, fresh control and modified results. Open its

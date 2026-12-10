@@ -4,6 +4,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+.DS_Store
+/dist/
 
 # Credentials (keep the shareable template)
 .env
