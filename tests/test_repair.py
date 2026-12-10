@@ -1,11 +1,13 @@
 from io import BytesIO
+from random import Random
+from unittest.mock import Mock
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops
 
 from ai_camera_roll.images import ImageResponseError
 from ai_camera_roll.repair import (
-    RepairRegion, composite_candidate, encode_png, measure_change, repair_photo,
+    RepairRegion, composite_candidate, encode_png, estimate_candidate_offset, measure_change, repair_photo,
 )
 
 
@@ -94,3 +96,49 @@ def test_invalid_protection_mask_fails_before_generation(mask):
         repair_photo(Image.new("RGB", (20, 20)), region=RepairRegion((0, 0, 20, 20), 0, mask),
                      prompt="Open the book.", image_model=model)
     assert model.inputs is None
+
+
+def test_alignment_recovers_translation_while_ignoring_the_changed_target():
+    size = (192, 128)
+    noise = Random(5810).randbytes(size[0] * size[1])
+    source = Image.frombytes("L", size, noise).convert("RGB")
+    region = RepairRegion((106, 36, 146, 68), feather=0)
+    context = region.context_box(size)
+    candidate = ImageChops.offset(source.crop(context), 3, -2)
+    left, top, right, bottom = region.box
+    cx, cy = context[:2]
+    candidate.paste("red", (left - cx + 3, top - cy - 2, right - cx + 3, bottom - cy - 2))
+    image_model = Mock()
+    image_model.generate.return_value = encode_png(candidate)
+
+    result = repair_photo(source, region=region, prompt="Paint the rectangle red.",
+                          image_model=image_model, align_crop=True)
+    expected = source.copy()
+    expected.paste("red", region.box)
+    assert result.offset == (3, -2)
+    assert result.image.tobytes() == expected.tobytes()
+    unaligned = repair_photo(source, region=region, prompt="Paint the rectangle red.", image_model=image_model)
+    assert unaligned.offset == (0, 0)
+    assert unaligned.image.tobytes() != result.image.tobytes()
+
+
+def test_alignment_uses_zero_offset_for_flat_or_insufficient_background():
+    source = Image.new("RGB", (100, 100), "gray")
+    region = RepairRegion((30, 30, 70, 70), feather=0)
+    candidate = Image.new("RGB", (100, 100), "white")
+    assert estimate_candidate_offset(source, candidate=candidate, region=region) == (0, 0)
+    noise = Image.frombytes("L", (100, 100), Random(7).randbytes(10_000)).convert("RGB")
+    almost_full = RepairRegion((5, 5, 95, 95))
+    assert estimate_candidate_offset(noise, candidate=ImageChops.offset(noise, 1, 0), region=almost_full) == (0, 0)
+
+
+def test_alignment_excludes_offsets_that_would_sample_padding():
+    source = Image.frombytes("L", (100, 80), Random(10).randbytes(8000)).convert("RGB")
+    region = RepairRegion((0, 4, 100, 65))
+    candidate = ImageChops.offset(source.crop(region.context_box(source.size)), 3, 0)
+    dx, _ = estimate_candidate_offset(source, candidate=candidate, region=region)
+    assert dx == 0
+    with pytest.raises(ValueError, match="valid image context"):
+        composite_candidate(source, candidate=candidate, region=region, offset=(1, 0))
+    with pytest.raises(ValueError, match="valid image context"):
+        composite_candidate(source, candidate=candidate, region=region, offset=(0, 16))

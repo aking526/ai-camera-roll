@@ -17,6 +17,8 @@ def main() -> None:
     parser.add_argument("--box", nargs=4, type=int, required=True, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"))
     parser.add_argument("--feather", type=int, default=12)
     parser.add_argument("--protect-mask", type=Path, help="Source-sized grayscale image. White preserves the original.")
+    parser.add_argument("--align-crop", action="store_true",
+                        help="Estimate a shift of up to four pixels from the background around the edit.")
     parser.add_argument("--prompt", required=True, help="Describe the target in the context crop.")
     parser.add_argument("--reference", type=Path, action="append", default=[])
     args = parser.parse_args()
@@ -31,11 +33,11 @@ def main() -> None:
     region.validate(source.size)
     result = repair_photo(
         source, region=region, prompt=args.prompt, image_model=OpenRouterImageModel(),
-        references=tuple(path.read_bytes() for path in args.reference),
+        references=tuple(path.read_bytes() for path in args.reference), align_crop=args.align_crop,
     )
     with args.output.open("xb") as output:
         output.write(encode_png(result.image))
-    print(json.dumps({"region": region.box, **measure_change(source, result.image, region)}))
+    print(json.dumps({"region": region.box, "sampling_offset": result.offset, **measure_change(source, result.image, region)}))
 
 
 if __name__ == "__main__":

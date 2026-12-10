@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from io import BytesIO
+from statistics import pstdev
 
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 
@@ -60,6 +61,7 @@ class RepairResult:
     image: Image.Image
     candidate: Image.Image
     context_box: Box
+    offset: tuple[int, int] = (0, 0)
 
 
 def repair_photo(
@@ -69,6 +71,7 @@ def repair_photo(
     prompt: str,
     image_model: ImageModel,
     references: tuple[bytes, ...] = (),
+    align_crop: bool = False,
 ) -> RepairResult:
     """Send a context crop for editing and paste back only the selected pixels."""
     context_box = region.context_box(source.size)
@@ -79,22 +82,70 @@ def repair_photo(
     candidate = read_rgb(image_model.generate(
         prompt, references=(encode_png(context), *references),
     ))
-    output = composite_candidate(source, candidate=candidate, region=region)
-    return RepairResult(output, candidate, context_box)
+    offset = estimate_candidate_offset(source, candidate=candidate, region=region) if align_crop else (0, 0)
+    output = composite_candidate(source, candidate=candidate, region=region, offset=offset)
+    return RepairResult(output, candidate, context_box, offset)
+
+
+def _fit_candidate(candidate: Image.Image, context: Box) -> Image.Image:
+    if candidate.width != candidate.height:
+        raise ImageResponseError("The provider must return a square repair candidate.")
+    x, y, right, bottom = context
+    return candidate.convert("RGB").resize((right - x, bottom - y), Image.Resampling.LANCZOS)
+
+
+def estimate_candidate_offset(
+    source: Image.Image, *, candidate: Image.Image, region: RepairRegion
+) -> tuple[int, int]:
+    """Find an integer sampling offset using luminance outside the intended edit.
+
+    A positive dx samples the candidate farther right, moving its content left.
+    All shifts use the same source grid and stay inside the real image context.
+    """
+    context = region.context_box(source.size)
+    x, y, right, bottom = context
+    fitted = _fit_candidate(candidate, context)
+    source_values = source.convert("RGB").crop(context).convert("L").tobytes()
+    candidate_values = fitted.convert("L").tobytes()
+    valid_right, valid_bottom = min(right, source.width), min(bottom, source.height)
+    left, top, box_right, box_bottom = region.box
+    radius = 4
+    samples = []
+    for sy in range(y + radius, valid_bottom - radius, 2):
+        for sx in range(x + radius, valid_right - radius, 2):
+            if left - radius <= sx < box_right + radius and top - radius <= sy < box_bottom + radius:
+                continue
+            index = (sy - y) * fitted.width + sx - x
+            samples.append((index, source_values[index]))
+    if len(samples) < 128 or pstdev(value for _, value in samples) < 5:
+        return (0, 0)
+
+    scores = []
+    for dx in range(max(-radius, x - left), min(radius, valid_right - box_right) + 1):
+        for dy in range(max(-radius, y - top), min(radius, valid_bottom - box_bottom) + 1):
+            shift = dy * fitted.width + dx
+            # Every shift uses the same denominator, so total error ranks the means.
+            error = sum(abs(value - candidate_values[index + shift]) for index, value in samples)
+            scores.append((error, dx * dx + dy * dy, dx, dy))
+    _, _, dx, dy = min(scores)
+    return dx, dy
 
 
 def composite_candidate(
-    source: Image.Image, *, candidate: Image.Image, region: RepairRegion
+    source: Image.Image, *, candidate: Image.Image, region: RepairRegion, offset: tuple[int, int] = (0, 0)
 ) -> Image.Image:
-    """Replay a saved square candidate without a model call."""
-    x, y, context_right, context_bottom = region.context_box(source.size)
-    if candidate.width != candidate.height:
-        raise ImageResponseError("The provider must return a square repair candidate.")
-    fitted = candidate.convert("RGB").resize(
-        (context_right - x, context_bottom - y), Image.Resampling.LANCZOS
-    )
+    """Paste a saved edit, adding the sampling offset in fitted-candidate pixels."""
+    context = region.context_box(source.size)
+    x, y, context_right, context_bottom = context
+    fitted = _fit_candidate(candidate, context)
     left, top, right, bottom = region.box
-    patch = fitted.crop((left - x, top - y, right - x, bottom - y))
+    dx, dy = offset
+    if type(dx) is not int or type(dy) is not int:
+        raise ValueError("The sampling offset must be an integer pixel translation.")
+    if not (x <= left + dx and right + dx <= min(context_right, source.width)
+            and y <= top + dy and bottom + dy <= min(context_bottom, source.height)):
+        raise ValueError("The sampling offset moves the target outside the valid image context.")
+    patch = fitted.crop((left - x + dx, top - y + dy, right - x + dx, bottom - y + dy))
 
     # Fade inward only. Paste never samples or writes outside region.box.
     mask = Image.new("L", patch.size)

@@ -1,0 +1,847 @@
+{
+  "study": "Post-primary positive control with known synthetic translations",
+  "model_calls": 0,
+  "primary_results_file_sha256": "8f81a63c82efa55bf801ece4f9655e9437d7a0130089734f9d7687c4da140095",
+  "reference": "Original preserved control, with the January hand mask retained",
+  "units": "Source-pixel integer shift, with nearest-edge replication",
+  "cases": {
+    "january": {
+      "input_file_sha256": {
+        "source": "6aabcfee397eaeeb2bd0c4f73798bf7bd0e22803f522ade8d801d49102feae06",
+        "candidate": "bf76a30669c5f95a9f81089023d4f5e548313a6afd3e1da404e73a71fb2d05c1",
+        "protection_mask": "adf13e81bcd3e9083f390aab8f4279d2466fbac5ff9dd47a7752f73f71d9082f",
+        "baseline": "f61a038af4bc10aafac1e26cdace884bf5b604c75f755c3944bb274793fc80a3"
+      },
+      "trials": [
+        {
+          "injected_content_xy": [
+            0,
+            0
+          ],
+          "estimated_sample_xy": [
+            0,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            -3
+          ],
+          "estimated_sample_xy": [
+            -3,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 7577719,
+              "mean": 15.04375317641827
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            0
+          ],
+          "estimated_sample_xy": [
+            -3,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 6593230,
+              "mean": 13.089285147068166
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            3
+          ],
+          "estimated_sample_xy": [
+            -3,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 7901945,
+              "mean": 15.687426545327488
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            0,
+            -3
+          ],
+          "estimated_sample_xy": [
+            0,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 7517478,
+              "mean": 14.924159043262817
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            0,
+            3
+          ],
+          "estimated_sample_xy": [
+            0,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 7556257,
+              "mean": 15.001145495838893
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            -3
+          ],
+          "estimated_sample_xy": [
+            3,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 7875628,
+              "mean": 15.635180420557779
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            0
+          ],
+          "estimated_sample_xy": [
+            3,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 6604404,
+              "mean": 13.111468458166572
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            3
+          ],
+          "estimated_sample_xy": [
+            3,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 7650616,
+              "mean": 15.18847277809542
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 167904,
+              "channel_samples": 503712,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        }
+      ]
+    },
+    "may": {
+      "input_file_sha256": {
+        "source": "6924aff52154ca1ea44b79478d48b915e09a269f2226c8d8032d5fbc2db2c3f4",
+        "candidate": "d1492b644c39be68c8c036d07965473979e9d8d37fcbcda533a59a7593b6512d",
+        "baseline": "197304f9118c7245ed5444a75812b73b0fd35ca48ee4a7485ae81c3ab6e36aa1"
+      },
+      "trials": [
+        {
+          "injected_content_xy": [
+            0,
+            0
+          ],
+          "estimated_sample_xy": [
+            0,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            -3
+          ],
+          "estimated_sample_xy": [
+            -3,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 608774,
+              "mean": 21.698531508411747
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            0
+          ],
+          "estimated_sample_xy": [
+            -3,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 349412,
+              "mean": 12.454091816367265
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            3
+          ],
+          "estimated_sample_xy": [
+            -3,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 498638,
+              "mean": 17.772954091816366
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            0,
+            -3
+          ],
+          "estimated_sample_xy": [
+            0,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 554474,
+              "mean": 19.763116623895066
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            0,
+            3
+          ],
+          "estimated_sample_xy": [
+            0,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 515631,
+              "mean": 18.378635585970915
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            -3
+          ],
+          "estimated_sample_xy": [
+            3,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 521457,
+              "mean": 18.586291702309666
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            0
+          ],
+          "estimated_sample_xy": [
+            3,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 341849,
+              "mean": 12.18452380952381
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            3
+          ],
+          "estimated_sample_xy": [
+            3,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 562065,
+              "mean": 20.03368263473054
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 9352,
+              "channel_samples": 28056,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        }
+      ]
+    },
+    "october": {
+      "input_file_sha256": {
+        "source": "428c45b127fd9ac63df93d7e9e43df5e08bfc9947806cb66229c99255be0b562",
+        "candidate": "1af8b45a0091e7bf9ffcd3d54a48cfa67f3c7144f5e7de53fa29d2c5011e5009",
+        "baseline": "1b6063f89d8e6ff57aaf3d034d5bb3a412ac014d9aa60b41fd8b908a1568a94e"
+      },
+      "trials": [
+        {
+          "injected_content_xy": [
+            0,
+            0
+          ],
+          "estimated_sample_xy": [
+            0,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            -3
+          ],
+          "estimated_sample_xy": [
+            -3,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 1720791,
+              "mean": 15.997238955823294
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            0
+          ],
+          "estimated_sample_xy": [
+            -3,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 868034,
+              "mean": 8.069630373345232
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            -3,
+            3
+          ],
+          "estimated_sample_xy": [
+            -3,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 1729723,
+              "mean": 16.080274802915365
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            0,
+            -3
+          ],
+          "estimated_sample_xy": [
+            0,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 1553593,
+              "mean": 14.442891938122862
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            0,
+            3
+          ],
+          "estimated_sample_xy": [
+            0,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 1574540,
+              "mean": 14.637624572363528
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            -3
+          ],
+          "estimated_sample_xy": [
+            3,
+            -3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 1712019,
+              "mean": 15.915690539937527
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            0
+          ],
+          "estimated_sample_xy": [
+            3,
+            0
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 866316,
+              "mean": 8.053659080767515
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        },
+        {
+          "injected_content_xy": [
+            3,
+            3
+          ],
+          "estimated_sample_xy": [
+            3,
+            3
+          ],
+          "baseline": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 1754127,
+              "mean": 16.307145247657296
+            },
+            "exact_whole_image_match": false,
+            "outside_changed_vs_source": 0
+          },
+          "aligned": {
+            "inside_box_rgb_mae": {
+              "pixels": 35856,
+              "channel_samples": 107568,
+              "sum_absolute_error": 0,
+              "mean": 0.0
+            },
+            "exact_whole_image_match": true,
+            "outside_changed_vs_source": 0
+          }
+        }
+      ]
+    }
+  }
+}
