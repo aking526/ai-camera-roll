@@ -6,39 +6,50 @@
 \usepackage{xcolor,fancyhdr,hyperref}
 \definecolor{ink}{HTML}{24382D}
 \hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
-  pdftitle={AI Camera Roll - Final Project Report (Draft)},
+  pdftitle={Character Consistency and Local Image Repair in a Synthetic Camera Roll},
   pdfauthor={Ethan Wei, Alistair King, Tanay Tandon}}
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{\small CIS 5810 \quad Group 30}\rhead{\small AI Camera Roll}
 \cfoot{\small\thepage}
 \setlength{\headheight}{14pt}
-\setlength{\parindent}{0pt}\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.32em}
+\setlength{\abovecaptionskip}{5pt}
+\raggedbottom
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.2ex plus -.4ex minus -.2ex}{.9ex}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.8ex plus -.4ex minus -.2ex}{.6ex}{\normalfont\large\bfseries}}
+\makeatother
 \setlength{\intextsep}{9pt}\setlength{\textfloatsep}{10pt}
-\setcounter{secnumdepth}{0}
+\setcounter{secnumdepth}{1}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcommand{\repoat}[2]{\href{https://github.com/aking526/ai-camera-roll/blob/a0722a53cdf8e17a93d2e248100989877cb8547d/#1}{#2}}
+\newcommand{\repoat}[2]{\href{https://github.com/aking526/ai-camera-roll/blob/6132055b54de89d08552917254726509be153a44/#1}{#2}}
 \newcommand{\photos}{output/images/photos}
 \newcommand{\albumphoto}[2]{\begin{minipage}[t]{.19\linewidth}\centering
   \includegraphics[width=\linewidth]{\photos/#1}\par{\small #2}\end{minipage}}
 
 \begin{document}
 \begin{center}
-{\LARGE\bfseries\color{ink} AI Camera Roll}\\[3pt]
-{\large Final Project Report (Draft)}\\[5pt]
-CIS 5810 \quad $\vert$ \quad Group 30 \quad $\vert$ \quad December 10, 2026\\[7pt]
-Ethan Wei \enspace \href{mailto:ethanw31@engineering.upenn.edu}{ethanw31@engineering.upenn.edu}\\
-Alistair King \enspace \href{mailto:aking1@engineering.upenn.edu}{aking1@engineering.upenn.edu}\\
-Tanay Tandon \enspace \href{mailto:tanaytan@engineering.upenn.edu}{tanaytan@engineering.upenn.edu}
+{\LARGE\bfseries\color{ink} Character Consistency and Local Image Repair\\[2pt] in a Synthetic Camera Roll\par}
+\vspace{5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+Ethan Wei & Alistair King & Tanay Tandon\\
+{\footnotesize \href{mailto:ethanw31@engineering.upenn.edu}{ethanw31@engineering.upenn.edu}} &
+{\footnotesize \href{mailto:aking1@engineering.upenn.edu}{aking1@engineering.upenn.edu}} &
+{\footnotesize \href{mailto:tanaytan@engineering.upenn.edu}{tanaytan@engineering.upenn.edu}}\\
+\end{tabular*}\\[3pt]
+{\small CIS 5810 \quad $\vert$ \quad Group 30 \quad $\vert$ \quad December 10, 2026}
 \end{center}
 
-\section{Summary and audience}
-We built a camera roll for writers who want to see a fictional character at different moments in her life. A user describes the character once. The system writes a story and generates pictures of scenes from it, reusing portraits and images of the character's belongings. Our pilot follows Maya, an architecture student in Philadelphia. At her desk in January, the plan calls for a sketchbook open to a pencil drawing. In the generated photo, her hands rest on a closed book. Opening it gave us a way to test whether we could correct one detail and keep the rest of the picture.
+\begin{abstract}
+Generating a photo album from a fictional biography requires people and possessions to remain recognizable as scenes change. We evaluated a five-photo album using reference portraits, object crops and comparisons between successive edits. A second generation pass reduced the protagonist's portrait similarity in each of the four scenes that required one. We then tested three ways to control local repairs. Restricting the edit to a rectangle preserved every pixel outside it in three scenes. A foreground mask reduced the fraction of changed hand pixels from 28.6\% to 2.9\% in a sketchbook repair. Estimating a translation recovered deliberately shifted crops in all 24 control trials, but selected zero shift in each original scene. We retained direct placement as the default.
+\end{abstract}
 
-At the midterm, a second generation pass reduced Maya's portrait similarity in all four scenes that needed one. Since then we have tested three changes to the repair pipeline. Restricting a repair to a rectangle preserved every pixel outside it across three scenes. In January, a hand mask reduced the share of marked hand pixels that changed from 28.6\% to 2.9\% while retaining the drawing. In the third test, aligning the edited crop to the source selected zero shift for all three photos. We kept the original placement.
+\section{Introduction}
+A writer might want to see the same character at work, at a birthday picnic and at dinner with friends. An image generator can depict each event convincingly while changing the character's face, duplicating a possession or placing it with the wrong person. We study these failures in the camera roll of Maya Chen, a fictional Philadelphia architecture student. The project also grew from an interest in synthetic albums as data for studying routines and relationships. The experiments here address the visual consistency such a dataset would require.
 
-\section{From a character description to five photos}
-DeepSeek V4.1 Flash expands the description into a year of events. A second call selects dated scenes and lists their people and objects. We generate one reference image for each of three people and five belongings, then use the relevant references to build each scene with FLUX.2 [klein] 4B on Cloudflare Workers AI~\cite{flux}. Its four image slots fill quickly. January used four for Maya, Jonah, the green cap and the sketchbook. The next pass took the first photo and a mug reference. Five final photos took nine scene-generation passes. We saved the inputs and outputs so that we could compare successive versions of the same scene.
+\section{Methodology}
+Given a short character description, DeepSeek V4.1 Flash produces a life story. A second call selects dated scenes and creates a shared catalog of people and possessions. We validate the chronology and catalog references, then generate one reference image per person or object. A prompt compiler specifies the people, setting, action and objects for each pass. FLUX.2 [klein] 4B generates the scene from that prompt and up to four images~\cite{flux}. When a scene needs another pass, the preceding photo occupies one input slot. The remaining slots hold additional references. We retain the prompts, input order and images for comparisons across passes.
 
 \begin{figure}[!ht]\centering
 \albumphoto{000_year_1_month_01.png}{January}\hfill
@@ -46,50 +57,85 @@ DeepSeek V4.1 Flash expands the description into a year of events. A second call
 \albumphoto{002_year_1_month_05.png}{May}\hfill
 \albumphoto{003_year_1_month_08.png}{August}\hfill
 \albumphoto{004_year_1_month_10.png}{October}
-\caption{Maya's original album. The studio, apartment dinner, riverside stop, birthday picnic and kitchen scene all draw from the same set of references.}
+\caption{The five reference-conditioned scenes in Maya's album. Priya, her roommate, and Jonah, her classmate, recur alongside Maya and her belongings.}\label{fig:album}
 \end{figure}
 
 \clearpage
-\section{What we had at the midterm}
-The proposal included a text-only baseline. The earliest photos available for scoring were the reference-conditioned pilot in Figure~1. To score faces, we detect and align them using SCRFD landmarks, encode the crops with ArcFace, and compare each crop with a reference portrait using cosine similarity~\cite{scrfd,arcface}. Higher values mean closer resemblance in the model's feature space. In a group scene, we assign the detected faces to the expected people by maximizing the sum of their scores. Which face receives Maya's name can affect the result.
+\section{Baseline Experiments}
+\subsection{Text-Only Generation}
+The initial experiment used one 303-word chapter, five dated scene descriptions, three recurring people and five possessions. For each scene we repeated the relevant catalog descriptions in the text prompt and generated one $1024\times1024$ photo. All five scenes used the same model and received one call each, without reference images or retries~\cite{proposal}.
 
-\begin{table}[!ht]\centering
-\caption{Maya's assigned portrait similarity in the submitted midterm. May used one pass.}
-\begin{tabular}{lrr}\toprule
-Scene & First pass & Second pass\\\midrule
-January & 0.4456 & 0.1453\\
-February & 0.3081 & 0.0618\\
-August & 0.3418 & 0.2231\\
-October & 0.1091 & 0.0575\\\bottomrule
+The settings and activities generally matched the prompts. At the February dinner, however, only two of the three requested people appeared. The August picnic omitted the sketchbook. The blue mug appeared twice in January and October, and the October cap appeared on Maya's head instead of on the door hook. Facial features varied across the album despite recurring descriptions. These findings come from the qualitative review recorded in the proposal. The text-only photos were unavailable for subsequent scoring.
+
+\subsection{Reference Conditioning and Multi-Pass Editing}
+We reused the same story, catalog and five scenes to test visual conditioning. The revised pipeline added the prompt compiler, generated eight reference images and made nine scene-generation passes. The baseline used five calls. The eight reference images required separate generation. Figure~\ref{fig:januarypasses} shows the two January passes.
+
+\begin{figure}[!ht]\centering
+\begin{minipage}[t]{.39\linewidth}\centering
+\includegraphics[width=.81\linewidth]{\photos/000/pass_00.png}\par
+{\small First pass}
+\end{minipage}\hspace{4mm}
+\begin{minipage}[t]{.39\linewidth}\centering
+\includegraphics[width=.81\linewidth]{\photos/000/pass_01.png}\par
+{\small Second pass}
+\end{minipage}
+\caption{January studio, reference-conditioned pilot. The first pass received Maya, Jonah, the cap and the sketchbook and was instructed to omit the mug. The second received the first photo and the mug reference. Both outputs contain two mugs, and the sketchbook stays closed.}\label{fig:januarypasses}
+\end{figure}
+
+\begin{table}[!ht]\centering\small
+\caption{Maya's assigned ArcFace cosine similarity to her reference portrait in the reference-conditioned pilot. May required one pass.}\label{tab:pilot}
+\begin{tabular}{lrrrr}\toprule
+& January & February & August & October\\\midrule
+First pass  & 0.4456 & 0.3081 & 0.3418 & 0.1091\\
+Second pass & 0.1453 & 0.0618 & 0.2231 & 0.0575\\\bottomrule
 \end{tabular}
 \end{table}
 
-We first supplied Maya's portrait again during the edit. Against a fresh control, her mean portrait score rose from 0.1063 to 0.1782 in the three scenes where the evaluator selected the same face index across passes. We identified that subset after inspecting the assignments. For objects, Grounding DINO located a named item and DINOv2 compared its crop with the reference~\cite{grounding,dinov2}. Across the ten requested appearances detected in both conditions, mean object similarity moved from 0.3064 to 0.3045. A crop can resemble the reference mug even when the mug appears in the wrong place.
+The detector found 12 faces in the five final photos, compared with 13 requested appearances. In every two-pass scene, the face assigned to Maya scored lower against her portrait after the edit (Table~\ref{tab:pilot}). This motivated the three face-guidance experiments in our midterm report~\cite{midterm}.
 
-We next marked Maya's face with a red box or described her role in the prompt. Across four starting photos and two seeds, each method improved portrait similarity in six of eight paired edits. Mean similarity to her face in the \emph{starting photo} fell from 0.5047 with portrait alone to 0.4355 with the box and 0.4479 with role text. Figure~\ref{fig:box} shows why the choice of reference mattered in practice.
+\clearpage
+\section{Midterm Experiments}
+\subsection{Face and Object Evaluation}
+SCRFD detects faces and provides landmarks for alignment. ArcFace encodes the aligned crops and reference portraits as vectors~\cite{scrfd,arcface}. We maximize the total cosine similarity across one-to-one assignments of detected faces to expected people. Higher similarity indicates greater resemblance in the model's feature space. For an object, we use Grounding DINO to locate the highest-confidence crop for the requested noun and compare its DINOv2 features with those of the reference~\cite{grounding,dinov2}.
+
+\subsection{Portrait, Box and Role Guidance}
+We first added Maya's portrait and an instruction to preserve her face during the second pass. Against a freshly generated control, her mean portrait score rose from 0.1063 to 0.1782 in the three scenes where the evaluator selected the same face index across passes. We identified this subset after inspecting the assignments. Across the 10 of 11 requested object appearances detected in both conditions, mean object similarity changed from 0.3064 to 0.3045.
+
+To identify the intended person more precisely, we marked Maya's face with a red box in one condition and described her position, clothing and action in another. All three conditions received her portrait. Across four starting images and two seeds, each cue improved portrait similarity in six of eight paired edits. Both reduced mean resemblance to Maya's face in the starting photo (Table~\ref{tab:guidance}).
+
+\begin{table}[!ht]\centering\small
+\caption{Mean ArcFace cosine similarity for the person in Maya's scene role, across eight paired edits per condition. Reference choice changes the ranking.}\label{tab:guidance}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Reference for scoring & Portrait only & Box + portrait & Role text + portrait\\\midrule
+Maya's reference portrait & 0.1384 & 0.2261 & 0.1999\\
+Maya's face in the first pass & 0.5047 & 0.4355 & 0.4479\\\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[!ht]\centering
 \includegraphics[width=.88\linewidth]{experiments/guidance_comparisons_2026-11-19/figures/february_initial.jpg}
-\caption{February, first seed. The box-guided face most resembled the portrait (0.4844), but the editor also copied the red guide into the dinner photo.}\label{fig:box}
+\caption{February dinner. The box-guided edit produced the highest portrait similarity (0.4844) in this comparison and retained the red outline around Maya's face.}\label{fig:box}
 \end{figure}
 
-In October, Maya was cooking on the left, but portrait matching assigned her name to the person in the center. Using labeled first-pass faces as references increased agreement with unblinded scene-role labels from 60/77 to 77/77 across 28 outputs from four starting photos. These were repeated views of the same scenes. We also tested ArcFace against AdaFace and varied imaging conditions on three fixed portraits~\cite{adaface}. In the selected realistic settings, the largest cosine decrease was 0.2997. These midterm tests led us to measure the effect of a repair directly on the saved photo.
+\subsection{Face Assignment and Score Sensitivity}
+In October, the portrait matcher assigned Maya's identity to the person in the center while Maya was cooking on the left. Matching against labeled first-pass faces raised agreement with unblinded scene-role annotations from 60/77 to 77/77 over 28 edits of four starting scenes. People generally retained their positions. In a separate test on three fixed portraits, eye occlusion alone produced a cosine drop of 0.2997 under the selected conditions. We also compared ArcFace with AdaFace on the same aligned crops~\cite{adaface}. These tests qualified our interpretation of portrait similarity. For the later repairs, we measured directly where the editor changed the photo.
 
 \clearpage
-\section{Post-midterm iteration 1. Keeping a repair inside a box}
-October's story puts a chipped blue mug on the windowsill. The photo shows an empty spot there and a drinking glass beside Jonah's bowl. Sending the whole photo back to the editor placed a mug on the sill, but also turned the glass into a second mug. We wanted to keep the successful change at the window and preserve the dinner table (Figure~\ref{fig:oct}).
+\section{Post-Midterm Experiments}
+\subsection{Iteration 1. Region-Constrained Object Repair}
+The October scene specifies a chipped blue mug on the windowsill. A full-frame edit added the missing mug, but it also replaced a drinking glass on the table with a second mug (Figure~\ref{fig:oct}). We tested whether limiting the area the editor could change would preserve the glass and other details outside the requested repair.
 
-We tested a repair that uses two rectangles. We mark the smaller one by hand around the detail we want to change. The model sees a larger crop so it can use the surrounding light and perspective. We resize its output to the crop's dimensions, take the smaller rectangle from it, and blend that patch into the source photo, fading inward at the boundary. Pixels outside the smaller rectangle come directly from the original.
+We marked a rectangle around the intended repair and supplied the model with a larger crop for context. After resizing its output to the crop dimensions, we blended the edited rectangle into the original photo, tapering the blend inward from the rectangle's boundary. The surrounding pixels came directly from the original photo.
 
 \begin{figure}[!ht]\centering
 \includegraphics[width=\linewidth]{final_report_figures/october_repair.jpg}
-\caption{Matched crops of October's kitchen. Both edits put a blue mug on the sill. Only the whole-photo edit also replaces the glass on the table.}\label{fig:oct}
+\caption{October kitchen, shown at matching coordinates. Both methods add the requested mug to the windowsill. The full-frame edit also changes the glass next to Jonah's bowl.}\label{fig:oct}
 \end{figure}
 
-We compared the two workflows in January, May and October. Each pair used the same starting photo, object reference, core request and Gemini 3.1 Flash Image model through OpenRouter. The crop prompt also asked the model to keep the framing fixed. We saved one unseeded output per condition per scene. This comparison tests the workflows together, including the choice of crop, instructions and final blend.
+We tested three requested repairs, one each in January, May and October. For each scene, the full-frame and region-constrained conditions used the same source photo, object reference, requested change and Gemini 3.1 Flash Image model through OpenRouter. The crop condition also instructed the model to preserve its framing. We generated one unseeded output per condition per scene. The comparison therefore measures the combined effect of the crop, framing instruction and blend.
 
 \begin{table}[!ht]\centering\small
-\caption{Changes outside the selected box. A pixel counts if any RGB channel differs from the source by at least 24 levels on the 0--255 scale. Percentages use that scene's outside-box area.}\label{tab:region}
+\caption{Pixels changed outside the repair rectangle. A change is a difference from the source of at least 24 levels in any RGB channel (0--255). Percentages are relative to the area outside the rectangle.}\label{tab:region}
 \begin{tabularx}{\linewidth}{@{}lYrrr@{}}\toprule
 Scene & Requested repair & Outside pixels & Whole photo & Box repair\\\midrule
 January & Open the sketchbook & 880,672 & 10,911 (1.24\%) & 0\\
@@ -98,21 +144,21 @@ October & Put the mug on the sill & 1,012,720 & 12,429 (1.23\%) & 0\\\bottomrule
 \end{tabularx}
 \end{table}
 
-All three box repairs also matched the source outside the box under exact RGB comparison. This verified that the compositor enforced the boundary we had drawn. It left the contents of the rectangle up to the model. In January the new drawing appeared, but the book and Maya's fingers overlapped. The editor redrew both.
+Full-frame edits changed 1.23\% to 8.73\% of the pixels outside the repair rectangle at this threshold (Table~\ref{tab:region}). All three region-constrained outputs matched the source exactly outside the rectangle, as expected from the blend. An error inside the rectangle remained visible in January. When the editor opened the sketchbook, it also redrew the fingers resting on its cover.
 
 \clearpage
-\section{Post-midterm iteration 2. Keeping the fingers on the book}
-In the January repair, a fingertip near the far edge of the book almost disappeared. We picked a $20\times20$ patch on that finger while inspecting the image. In 244 of its 400 pixels, at least one color channel had changed by 24 or more levels. Shrinking the entire rectangle risked cutting off part of the open book. Instead, we marked the fingers that should remain in front of the drawing.
+\subsection{Iteration 2. Foreground Preservation with a Hand Mask}
+The January repair exposed a pencil drawing but shortened one of Maya's fingertips at the edge of the book (Figure~\ref{fig:jan}). After observing this error, we selected a $20\times20$ patch on the finger. Of its 400 pixels, 244 differed from the original by at least 24 levels in one or more RGB channels. We tested a mask that would preserve the fingers where they overlapped the repair.
 
-We traced the visible hands on the original photo in a grayscale mask. White pixels keep the original hand, black pixels allow the existing repair, and gray pixels blend the two at the edge. We reused the same saved model output, source, rectangle and 16-pixel rectangular fade. Replaying the original blend first reproduced the earlier repair exactly. The only change in the comparison was the hand mask.
+We traced the visible hands on the original photo and used the resulting grayscale mask to control the blend. The interior retained the source hand pixels, and intermediate mask values along the outline blended the skin with the repaired book. Both conditions used the same source, generated crop, repair rectangle and 16-pixel edge taper. We first reproduced the earlier rectangular repair exactly, then applied the hand mask to the same output.
 
 \begin{figure}[!ht]\centering
 \includegraphics[width=\linewidth]{final_report_figures/january_hand.jpg}
-\caption{January. The middle and right images use the same model-generated drawing. The lower row shows the finger where it meets the paper.}\label{fig:jan}
+\caption{January sketchbook. The center and right panels use the same generated drawing. The detail below each panel shows the fingertip at the edge of the book.}\label{fig:jan}
 \end{figure}
 
 \begin{table}[!ht]\centering\small
-\caption{January hand and book checks. The hand rows count changes from the original photo at the same 24-level threshold. The last row compares the drawing to the earlier rectangular repair using exact RGB equality.}
+\caption{Preservation of the hand and drawing in January. Hand measurements compare each output with the original photo at the 24-level threshold. The last row counts pixels that match the earlier rectangular repair exactly.}
 \begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
 Measurement & Rectangle only & With hand mask\\\midrule
 Changed pixels in hand interior & 2,092 / 8,348 & 0 / 8,348\\
@@ -122,21 +168,21 @@ Drawing pixels matching earlier repair & 8,400 / 8,400 & 8,400 / 8,400\\\bottomr
 \end{tabularx}
 \end{table}
 
-The original finger patch fell from 244 changed pixels to zero. All 262 remaining changes in the marked hand were on the blended edge. The $120\times70$ drawing patch stayed identical to the one in the earlier repair. We therefore kept the optional protection mask for edits where an object passes behind something we want to preserve. This was one manually traced hand area on one saved edit. The pixel counts establish which parts of this photo we preserved. Judging whether the hand meets the page naturally still takes visual inspection.
+Across all 9,092 hand and edge pixels, the proportion changed fell from 28.6\% to 2.9\%. All 262 remaining changes lay on the blended outline. The revised repair preserved every pixel in the initial finger patch and retained all 8,400 pixels of the earlier repair in a $120\times70$ sample of the drawing. We retained the mask as an option for repairs that overlap a foreground object. The comparison measures preservation on one manually traced example.
 
 \clearpage
-\section{Post-midterm iteration 3. Aligning an edited crop}\label{sec:align}
-The repair code assumes that a resized model output lines up with the source. A shift of a few pixels could put a straight window frame or the edge of a desk in the wrong place. We tested whether the surrounding background gave us enough information to correct the placement. We reused the three saved edits, the original repair boxes and fades, and January's hand mask.
+\subsection{Iteration 3. Translational Crop Alignment}\label{sec:align}
+A shift in a generated crop could create a seam when the crop is placed back into the source photo. We tested translation correction on the three saved crops, holding the repair boxes, blends and January hand mask fixed.
 
-We tried integer shifts of up to four pixels per axis and chose the best grayscale match in the surrounding background, leaving a four-pixel gap around the box. Before scoring, we marked two strips per source photo just inside the box (Figure~\ref{fig:bands}). There we measured mean absolute RGB difference from the source. Our rule for changing the default required lower error in at least two scenes and preservation of the requested edits.
+We tested integer shifts of up to four pixels per axis and minimized mean absolute grayscale error on background outside the box and a four-pixel buffer. We evaluated mean absolute RGB error on two separately marked strips inside each box (Figure~\ref{fig:bands}). We would adopt alignment if it lowered error in at least two scenes and preserved the requested edits.
 
 \begin{figure}[!ht]\centering
-\includegraphics[width=\linewidth]{final_report_figures/alignment_regions.jpg}
-\caption{Repair boxes on the source photos. The gold strips just inside each box are the scoring locations. The shift was estimated from pixels outside the boxes.}\label{fig:bands}
+\includegraphics[width=.92\linewidth]{final_report_figures/alignment_regions.jpg}
+\caption{Repair rectangles on the source photos. Gold marks indicate the two strips used to evaluate each scene. Background pixels outside the rectangle provided the shift estimate.}\label{fig:bands}
 \end{figure}
 
 \begin{table}[!ht]\centering\small
-\caption{Error on two $36\times4$ strips per scene (288 pixels, 864 color values, 0--255 scale). The final column repeats the check over the entire four-pixel inner boundary.}
+\caption{Mean absolute RGB error on two $36\times4$ strips per scene (288 pixels, 864 channel values, 0--255 scale). The final column gives the error common to both methods over the full four-pixel inner boundary.}
 \begin{tabular}{@{}lrrrr@{}}\toprule
 Scene & Selected shift $(x,y)$ & Direct placement & With alignment & Full border, both\\\midrule
 January & $(0,0)$ & 0.372 & 0.372 & 0.383\\
@@ -145,36 +191,40 @@ October & $(0,0)$ & 0.367 & 0.367 & 0.436\\\bottomrule
 \end{tabular}
 \end{table}
 
-Zero shift was the best background match in all three scenes. The aligned and direct outputs matched pixel for pixel, including inside the repair box. A blind comparison would therefore have shown identical photos. We kept direct placement as the default and exposed alignment as an option.
+All three crops selected zero shift. Both methods produced pixel-identical images, so we retained direct placement as the default.
 
-To check that the method could detect a real offset, we shifted each saved crop by three pixels horizontally, vertically or both, in all eight directions. Alignment recovered the known shift and reproduced the undisturbed repair exactly in 24/24 trials. Direct placement reproduced it in 0/24. These are repeated tests on three photos with a shift we introduced. The archived repairs themselves showed no benefit from alignment.
+As a positive control, we translated each saved crop by three pixels horizontally, vertically or along both axes in all eight directions. Alignment reproduced the undisturbed repair exactly in 24 of 24 trials, compared with 0 of 24 for direct placement. The 24 trials reuse the three source crops with imposed displacements.
 
-\subsection{Lessons learned and future work}
-The red box on Maya's face and the second mug in October both show why a score needs an image beside it. Saving the model outputs let us isolate which changes came from our editing code. We would next test a second character and ask independent viewers to judge target completion and visible seams on outputs that differ.
+\section{Discussion and Future Work}
+In February the box-guided face turned toward the camera and scored higher against the portrait, although the red outline remained visible. In October the second mug was apparent on inspection of the full photo. Scoring the windowsill crop alone would miss that duplication. A spatial comparison revealed both the benefit of a bounded edit and the January hand error inside its boundary.
+
+We tested one album and three repair targets, with one generated output per condition per scene. We would extend the study to other characters and collect independent judgments of target completion, unintended changes and visible seams.
 
 \clearpage
-\section{Milestones and individual contributions}
-We built the generator and viewer in October and evaluated face guidance in November. On December 5 we tested region-locked repair. On December 6 we added hand protection and revised the presentation. On December 10 we tested whether the archived crops needed alignment.
+\section{Project Timeline and Author Contributions}
+We implemented the generator and image viewer in October and evaluated face guidance in November. Region-constrained repair was tested on December 5, foreground protection on December 6 and crop alignment on December 10.
 
 \begin{tabularx}{\linewidth}{@{}p{.20\linewidth}Y@{}}\toprule
-Member & Contributions documented in the project\\\midrule
-Alistair King & Built the original generation and reference-image pipeline, added the pass viewer and compared face-scoring methods. Revised the final presentation and speaker notes.\\[3pt]
-Ethan Wei & Implemented face evaluation and the portrait-retention experiment. Added the January hand-protection mask and replay checks, measured changes across the hand and blended edge, and prepared the Beamer presentation.\\[3pt]
-Tanay Tandon & The proposal assigned him the evaluation set, annotation workflow and results analysis. In December he implemented region-locked repair, recorded the three paired tests, and added the comparison viewer and initial demo deck.\\\bottomrule
+Author & Contribution\\\midrule
+Alistair King & Developed the initial generation and reference-conditioning pipeline and the pass viewer. Compared face-recognition models and revised the final presentation.\\[3pt]
+Ethan Wei & Implemented face evaluation and portrait retention, added hand protection, evaluated hand and drawing preservation, and prepared the Beamer presentation.\\[3pt]
+Tanay Tandon & Implemented region-constrained repair, ran the three paired experiments, and developed the comparison viewer and initial demonstration deck.\\\bottomrule
 \end{tabularx}
 
-\subsection{Code, demonstration and reproducibility}
-The \repoat{README.md}{repository} at \texttt{a0722a5} includes the \repoat{experiments/iteration_05_region_repair/README.md}{region-repair replay}, \repoat{experiments/iteration_06_finger_protection/README.md}{hand-mask replay}, \repoat{demo_deck/ai-camera-roll-demo.pdf}{slides} and \repoat{demo_deck/demo-backup.mp4}{demo video}. Run \texttt{uv sync}, then \texttt{uv run python demo\_site/server.py}. The \href{http://127.0.0.1:5812/repair.html}{local comparison viewer} shows each saved repair. The accompanying \texttt{crop-alignment-replay.zip} contains the third experiment's code, inputs, outputs and replay instructions.
+\subsection{Data and Code Availability}
+The public project repository contains the implementation and the generated photographs used in this study. Revision \texttt{6132055} archives the \repoat{experiments/iteration_05_region_repair/README.md}{region-repair experiment}, \repoat{experiments/iteration_06_finger_protection/README.md}{hand-mask experiment} and \repoat{experiments/iteration_07_crop_alignment/README.md}{crop-alignment experiment}, including their evaluation procedures and measured results. The \repoat{output/crop-alignment-replay.zip}{alignment reproduction package} includes the inputs and code for both the three-scene test and the controlled shifts. The \repoat{demo_deck/demo-backup.mp4}{demonstration video} and \repoat{demo_deck/ai-camera-roll-demo.pdf}{presentation slides} are also available there. \url{https://github.com/aking526/ai-camera-roll}
 
-\subsection{Tools and attribution}
-DeepSeek wrote the story, scene plans and prompts. FLUX.2 generated the album and Gemini generated the repair candidates. We used InsightFace, Grounding DINO and DINOv2 for evaluation and Pillow for compositing. The \repoat{evaluation/README.md}{evaluation notes} document the weights. We incorporated Codex-generated code and report prose directly. Codex helped conduct the experiments, supplied the unblinded midterm role labels, and implemented the alignment test. It chose the scoring strips using only the original photos. Figures show the saved images.
+\subsection{Software and Use of Generative AI}
+DeepSeek generated the fictional story, scene descriptions and prompts. FLUX.2 generated the album, and Gemini generated the repair candidates. We used pretrained recognition models, the Grounding DINO and DINOv2 implementations, and Pillow for compositing. Sources for the weights are recorded in the \repoat{evaluation/README.md}{evaluation documentation}. We incorporated code and report prose generated by OpenAI Codex. Codex assisted with the experiments, supplied the unblinded midterm scene-role labels, and implemented the crop-alignment test. It selected the scoring strips from the original photographs before the outputs were compared.
 
-\begin{thebibliography}{6}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\begin{thebibliography}{8}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{flux} Cloudflare Workers AI. \href{https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/}{FLUX.2 [klein] 4B}.
-\bibitem{scrfd} J. Guo et al. \href{https://arxiv.org/abs/2105.04714}{Sample and Computation Redistribution for Efficient Face Detection}.
-\bibitem{arcface} J. Deng et al. \href{https://arxiv.org/abs/1801.07698}{ArcFace: Additive Angular Margin Loss for Deep Face Recognition}.
-\bibitem{grounding} S. Liu et al. \href{https://arxiv.org/abs/2303.05499}{Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection}.
-\bibitem{dinov2} M. Oquab et al. \href{https://arxiv.org/abs/2304.07193}{DINOv2: Learning Robust Visual Features without Supervision}.
-\bibitem{adaface} M. Kim et al. \href{https://arxiv.org/abs/2204.00964}{AdaFace: Quality Adaptive Margin for Face Recognition}.
+\bibitem{proposal} A. King, E. Wei, and T. Tandon. \emph{CIS 5810 Final Project Proposal}. University of Pennsylvania, October 2026.
+\bibitem{midterm} E. Wei, A. King, and T. Tandon. \emph{AI Camera Roll: Midterm Project Report}. University of Pennsylvania, November 2026.
+\bibitem{scrfd} J. Guo et al. \href{https://arxiv.org/abs/2105.04714}{Sample and Computation Redistribution for Efficient Face Detection}. arXiv:2105.04714, 2021.
+\bibitem{arcface} J. Deng et al. \href{https://arxiv.org/abs/1801.07698}{ArcFace: Additive Angular Margin Loss for Deep Face Recognition}. CVPR, 2019.
+\bibitem{grounding} S. Liu et al. \href{https://arxiv.org/abs/2303.05499}{Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection}. arXiv:2303.05499, 2023.
+\bibitem{dinov2} M. Oquab et al. \href{https://arxiv.org/abs/2304.07193}{DINOv2: Learning Robust Visual Features without Supervision}. arXiv:2304.07193, 2023.
+\bibitem{adaface} M. Kim et al. \href{https://arxiv.org/abs/2204.00964}{AdaFace: Quality Adaptive Margin for Face Recognition}. CVPR, 2022.
 \end{thebibliography}
 \end{document}
