@@ -5,25 +5,22 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+# Generated files
 /dist/
+/output/
+
+# Local artifacts from demo and evaluation runs
+/demo_site/private/
+/demo_site/backups/
+/demo_site/verification/
+/evaluation/model-cache/
+/evaluation/preview/
+/evaluation/results/rerun_*/
+/evaluation/results_invariance/contact_sheets/
+/evaluation_site/dist/
 
 # Credentials (keep the shareable template)
 .env
 .env.*
 !.env.example
-
-# Local demo records, credentials, and development artifacts
-demo_site/private/
-demo_site/backups/
-demo_site/verification/
-evaluation/model-cache
-evaluation/preview/
-evaluation/results/rerun_*/
-
-# Regenerable diagnostic tiles (~17 MB of perturbation contact sheets).
-# The numeric results beside them (invariance.json, curves.csv, *_verdicts.csv) are
-# committed; re-run evaluation/face_invariance.py to rebuild the tiles.
-evaluation/results_invariance/contact_sheets/
-
-# Generated output of the evaluation inputs viewer
-evaluation_site/dist/
