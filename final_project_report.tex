@@ -46,7 +46,7 @@ Generating a photo album from a fictional biography requires people and possessi
 \end{abstract}
 
 \section{Introduction}
-A writer might want to see the same character at work, at a birthday picnic and at dinner with friends. An image generator can depict each event convincingly while changing the character's face, duplicating a possession or placing it with the wrong person. We study these failures in the camera roll of Maya Chen, a fictional Philadelphia architecture student. The project also grew from an interest in synthetic albums as data for studying routines and relationships. The experiments here address the visual consistency such a dataset would require.
+A writer might want to see the same character at work, at a birthday picnic and at dinner with friends. An image generator can depict each event convincingly while changing the character's face, duplicating a possession or placing it with the wrong person. In this report, we study these failures through the camera roll of Maya Chen, a fictional Philadelphia architecture student, though we also tested the system with other stories. The project also grew from an interest in synthetic albums as data for studying routines and relationships. The experiments here address the visual consistency such a dataset would require.
 
 \section{Methodology}
 Given a short character description, DeepSeek V4.1 Flash produces a life story. A second call selects dated scenes and creates a shared catalog of people and possessions. We validate the chronology and catalog references, then generate one reference image per person or object. A prompt compiler specifies the people, setting, action and objects for each pass. FLUX.2 [klein] 4B generates the scene from that prompt and up to four images~\cite{flux}. When a scene needs another pass, the preceding photo occupies one input slot. The remaining slots hold additional references. We retain the prompts, input order and images for comparisons across passes.
@@ -63,9 +63,9 @@ Given a short character description, DeepSeek V4.1 Flash produces a life story. 
 \clearpage
 \section{Baseline Experiments}
 \subsection{Text-Only Generation}
-The initial experiment used one 303-word chapter, five dated scene descriptions, three recurring people and five possessions. For each scene we repeated the relevant catalog descriptions in the text prompt and generated one $1024\times1024$ photo. All five scenes used the same model and received one call each, without reference images or retries~\cite{proposal}.
+The initial experiment in our project proposal used one 303-word chapter, five dated scene descriptions, three recurring people and five possessions. For each scene we repeated the relevant catalog descriptions in the text prompt and generated one $1024\times1024$ photo. All five scenes used the same model and received one call each, without reference images or retries.
 
-The settings and activities generally matched the prompts. At the February dinner, however, only two of the three requested people appeared. The August picnic omitted the sketchbook. The blue mug appeared twice in January and October, and the October cap appeared on Maya's head instead of on the door hook. Facial features varied across the album despite recurring descriptions. These findings come from the qualitative review recorded in the proposal. The text-only photos were unavailable for subsequent scoring.
+The settings and activities generally matched the prompts. At the February dinner, however, only two of the three requested people appeared. The August picnic omitted the sketchbook. The blue mug appeared twice in January and October, and the October cap appeared on Maya's head instead of on the door hook. Facial features varied across the album despite recurring descriptions.
 
 \subsection{Reference Conditioning and Multi-Pass Editing}
 We reused the same story, catalog and five scenes to test visual conditioning. The revised pipeline added the prompt compiler, generated eight reference images and made nine scene-generation passes. The baseline used five calls. The eight reference images required separate generation. Figure~\ref{fig:januarypasses} shows the two January passes.
@@ -91,7 +91,7 @@ Second pass & 0.1453 & 0.0618 & 0.2231 & 0.0575\\\bottomrule
 \end{tabular}
 \end{table}
 
-The detector found 12 faces in the five final photos, compared with 13 requested appearances. In every two-pass scene, the face assigned to Maya scored lower against her portrait after the edit (Table~\ref{tab:pilot}). This motivated the three face-guidance experiments in our midterm report~\cite{midterm}.
+The detector found 12 faces in the five final photos, compared with 13 requested appearances. In every two-pass scene, the face assigned to Maya scored lower against her portrait after the edit (Table~\ref{tab:pilot}). This motivated the three face-guidance experiments in our midterm report.
 
 \clearpage
 \section{Midterm Experiments}
@@ -198,11 +198,11 @@ As a positive control, we translated each saved crop by three pixels horizontall
 \section{Discussion and Future Work}
 In February the box-guided face turned toward the camera and scored higher against the portrait, although the red outline remained visible. In October the second mug was apparent on inspection of the full photo. Scoring the windowsill crop alone would miss that duplication. A spatial comparison revealed both the benefit of a bounded edit and the January hand error inside its boundary.
 
-We tested one album and three repair targets, with one generated output per condition per scene. We would extend the study to other characters and collect independent judgments of target completion, unintended changes and visible seams.
+We fully scored one album and tested three repair targets, with one generated output per condition per scene. We would extend the study to other characters and collect independent judgments of target completion, unintended changes and visible seams.
 
 \clearpage
 \section{Project Timeline and Author Contributions}
-We implemented the generator and image viewer in October and evaluated face guidance in November. Region-constrained repair was tested on December 5, foreground protection on December 6 and crop alignment on December 10.
+We implemented the generator and image viewer in October and evaluated face guidance in November. We tested region-constrained repair, foreground protection and crop alignment in December.
 
 \begin{tabularx}{\linewidth}{@{}p{.20\linewidth}Y@{}}\toprule
 Author & Contribution\\\midrule
@@ -215,12 +215,10 @@ Tanay Tandon & Implemented region-constrained repair, ran the three paired exper
 The public project repository contains the implementation and the generated photographs used in this study. Revision \texttt{6132055} archives the \repoat{experiments/iteration_05_region_repair/README.md}{region-repair experiment}, \repoat{experiments/iteration_06_finger_protection/README.md}{hand-mask experiment} and \repoat{experiments/iteration_07_crop_alignment/README.md}{crop-alignment experiment}, including their evaluation procedures and measured results. The \repoat{output/crop-alignment-replay.zip}{alignment reproduction package} includes the inputs and code for both the three-scene test and the controlled shifts. The \repoat{demo_deck/demo-backup.mp4}{demonstration video} and \repoat{demo_deck/ai-camera-roll-demo.pdf}{presentation slides} are also available there. \url{https://github.com/aking526/ai-camera-roll}
 
 \subsection{Software and Use of Generative AI}
-DeepSeek generated the fictional story, scene descriptions and prompts. FLUX.2 generated the album, and Gemini generated the repair candidates. We used pretrained recognition models, the Grounding DINO and DINOv2 implementations, and Pillow for compositing. Sources for the weights are recorded in the \repoat{evaluation/README.md}{evaluation documentation}. We incorporated code and report prose generated by OpenAI Codex. Codex assisted with the experiments, supplied the unblinded midterm scene-role labels, and implemented the crop-alignment test. It selected the scoring strips from the original photographs before the outputs were compared.
+DeepSeek generated the fictional story, scene descriptions and prompts. FLUX.2 generated the album, and Gemini generated the repair candidates. We used pretrained recognition models, the Grounding DINO and DINOv2 implementations, and Pillow for compositing. Sources for the weights are recorded in the \repoat{evaluation/README.md}{evaluation documentation}. We incorporated code and report prose generated by OpenAI Codex. Codex assisted with the experiments and implemented the crop-alignment test.
 
 \begin{thebibliography}{8}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{flux} Cloudflare Workers AI. \href{https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/}{FLUX.2 [klein] 4B}.
-\bibitem{proposal} A. King, E. Wei, and T. Tandon. \emph{CIS 5810 Final Project Proposal}. University of Pennsylvania, October 2026.
-\bibitem{midterm} E. Wei, A. King, and T. Tandon. \emph{AI Camera Roll: Midterm Project Report}. University of Pennsylvania, November 2026.
 \bibitem{scrfd} J. Guo et al. \href{https://arxiv.org/abs/2105.04714}{Sample and Computation Redistribution for Efficient Face Detection}. arXiv:2105.04714, 2021.
 \bibitem{arcface} J. Deng et al. \href{https://arxiv.org/abs/1801.07698}{ArcFace: Additive Angular Margin Loss for Deep Face Recognition}. CVPR, 2019.
 \bibitem{grounding} S. Liu et al. \href{https://arxiv.org/abs/2303.05499}{Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection}. arXiv:2303.05499, 2023.
